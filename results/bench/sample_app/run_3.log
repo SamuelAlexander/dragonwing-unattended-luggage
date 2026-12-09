@@ -1,0 +1,54 @@
+Output File Name : /home/qimsdk/Downloads/qimsdk_samples/out/yolox_sample.mp4
+TARGET Can support file sourc, RTSP sourcee and libcamerasrc
+File Source is Selected
+Running app with model: /home/qimsdk/Downloads/qimsdk_samples/models/yolox_quantized.tflite and labels: /home/qimsdk/Downloads/qimsdk_samples/labels/yolox.json
+os_same_file_description couldn't determine if two DRM fds reference the same file description. (Operation not permitted)
+Let's just assume that file descriptors for the same file probablyshare the file description instead. This may cause problems whenthat isn't the case.
+Using DSP delegate
+Adding all elements to the pipeline...
+Linking elements...
+Set pipeline to PAUSED state ...
+0:00:00.317542955   132 0xaaab06c9f490 WARN                    v4l2 gstv4l2object.c:2870:gst_v4l2_object_probe_caps_for_format_and_size:<v4l2h264enc_file:sink> no range added, leaving default
+0:00:00.317728096   132 0xaaab06c9f490 WARN                    v4l2 gstv4l2object.c:2870:gst_v4l2_object_probe_caps_for_format_and_size:<v4l2h264enc_file:sink> no range added, leaving default
+0:00:00.317806080   132 0xaaab06c9f490 WARN                    v4l2 gstv4l2object.c:2870:gst_v4l2_object_probe_caps_for_format_and_size:<v4l2h264enc_file:sink> no range added, leaving default
+0:00:00.317985490   132 0xaaab06c9f490 WARN                    v4l2 gstv4l2object.c:5409:gst_v4l2_object_probe_caps:<v4l2h264enc_file:src> Failed to probe pixel aspect ratio with VIDIOC_CROPCAP: Invalid argument
+INFO: Initialized TensorFlow Lite runtime.
+VERBOSE: Replacing 329 out of 329 node(s) with delegate (TfLiteQnnDelegate) node, yielding 1 partitions for the whole graph.
+/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+ # LIBNATIVE: No alternate configuration present in libnative_tls.conf or from LIBNATIVE_CONFIG environment variable - using default thread-local behavior.
+Pipeline is PREROLLING ...
+g_main_loop_run
+
+Pipeline state changed from NULL to READY:
+Failed to link pad to sinkpad
+0:00:01.385691914   132 0xffff78002310 WARN                    v4l2 gstv4l2object.c:3560:gst_v4l2_object_reset_compose_region:<v4l2h264dec:sink> Failed to get default compose rectangle with VIDIOC_G_SELECTION: Invalid argument
+0:00:01.391783987   132 0xffff78002850 WARN                    v4l2 gstv4l2object.c:2472:gst_v4l2_object_get_streamparm:<v4l2h264dec:src> VIDIOC_G_PARM failed
+0:00:01.393069602   132 0xffff78002850 WARN                    v4l2 gstv4l2object.c:3570:gst_v4l2_object_reset_compose_region:<v4l2h264dec:src> Failed to set default compose rectangle with VIDIOC_S_SELECTION: Invalid argument
+0:00:01.393908255   132 0xffff78001dd0 WARN         qtimlvconverter mlvconverter.c:1739:gst_ml_video_converter_translate_video_caps:<qtimlvconverter> Unsupported format: NV12, falling back to RGB!
+0:00:01.482893415   132 0xffff78002850 WARN          v4l2bufferpool gstv4l2bufferpool.c:1386:gst_v4l2_buffer_pool_dqbuf:<v4l2h264dec:pool0:src> Driver should never set v4l2_buffer.field to ANY
+0:00:01.552178849   132 0xffff78000e10 WARN              video-info video-info.c:240:validate_chroma_site: chroma-site only makes sense for YUV formats, ENCODED is none
+0:00:01.552202864   132 0xffff78000e10 WARN              video-info video-info.c:549:gst_video_info_from_caps: invalid chroma-site, using default
+0:00:01.552231359   132 0xffff78000e10 WARN                    v4l2 gstv4l2object.c:3560:gst_v4l2_object_reset_compose_region:<v4l2h264enc_file:src> Failed to get default compose rectangle with VIDIOC_G_SELECTION: Invalid argument
+0:00:01.552279337   132 0xffff78000e10 WARN              video-info video-info.c:240:validate_chroma_site: chroma-site only makes sense for YUV formats, ENCODED is none
+0:00:01.552288453   132 0xffff78000e10 WARN              video-info video-info.c:549:gst_video_info_from_caps: invalid chroma-site, using default
+0:00:01.552308457   132 0xffff78000e10 WARN              video-info video-info.c:240:validate_chroma_site: chroma-site only makes sense for YUV formats, ENCODED is none
+0:00:01.552315802   132 0xffff78000e10 WARN              video-info video-info.c:549:gst_video_info_from_caps: invalid chroma-site, using default
+0:00:01.552326377   132 0xffff78000e10 WARN              video-info video-info.c:240:validate_chroma_site: chroma-site only makes sense for YUV formats, ENCODED is none
+0:00:01.552332576   132 0xffff78000e10 WARN              video-info video-info.c:549:gst_video_info_from_caps: invalid chroma-site, using default
+0:00:01.559390150   132 0xffff78000e10 WARN          v4l2bufferpool gstv4l2bufferpool.c:882:gst_v4l2_buffer_pool_start:<v4l2h264enc_file:pool0:src> Uncertain or not enough buffers, enabling copy threshold
+0:00:01.567694217   132 0xffff78002af0 WARN          v4l2bufferpool gstv4l2bufferpool.c:1386:gst_v4l2_buffer_pool_dqbuf:<v4l2h264enc_file:pool0:src> Driver should never set v4l2_buffer.field to ANY
+Wed Dec 09 2026 06:51:37.319286: WARNING: Non-GPU dev. Using default alignment of 128
+Wed Dec 09 2026 06:51:37.337961: Initilized EGL display version: 1.5
+
+Pipeline state changed from READY to PAUSED:
+
+Pipeline state changed from PAUSED to PLAYING:
+
+Received End-of-Stream from 'gst-ai-object-detection' ...
+g_main_loop_run ends
+Set pipeline to NULL state ...
+/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc
+Destroy pipeline
+os_same_file_description couldn't determine if two DRM fds reference the same file description. (Operation not permitted)
+Let's just assume that file descriptors for the same file probablyshare the file description instead. This may cause problems whenthat isn't the case.
+gst_deinit

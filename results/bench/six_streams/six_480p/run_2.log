@@ -1,0 +1,57 @@
+os_same_file_description couldn't determine if two DRM fds reference the same file description. (Operation not permitted)
+Let's just assume that file descriptors for the same file probablyshare the file description instead. This may cause problems whenthat isn't the case.
+0:00:00.329860265  2649     0x3ecbbd10 WARN                    v4l2 gstv4l2object.c:2870:gst_v4l2_object_probe_caps_for_format_and_size:<enc:sink> no range added, leaving default
+0:00:00.330000270  2649     0x3ecbbd10 WARN                    v4l2 gstv4l2object.c:2870:gst_v4l2_object_probe_caps_for_format_and_size:<enc:sink> no range added, leaving default
+0:00:00.330061678  2649     0x3ecbbd10 WARN                    v4l2 gstv4l2object.c:2870:gst_v4l2_object_probe_caps_for_format_and_size:<enc:sink> no range added, leaving default
+0:00:00.330176786  2649     0x3ecbbd10 WARN                    v4l2 gstv4l2object.c:5409:gst_v4l2_object_probe_caps:<enc:src> Failed to probe pixel aspect ratio with VIDIOC_CROPCAP: Invalid argument
+INFO: Initialized TensorFlow Lite runtime.
+VERBOSE: Replacing 329 out of 329 node(s) with delegate (TfLiteQnnDelegate) node, yielding 1 partitions for the whole graph.
+0:00:01.831229980  2649 0xffff20000b70 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mix> Latency query failed
+0:00:01.831273523  2649 0xffff20000b70 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mp4> Latency query failed
+0:00:01.833889495  2649 0xffff20001800 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mix> Latency query failed
+0:00:01.836034878  2649     0x3ecbbd10 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mix> Latency query failed
+0:00:01.836079410  2649     0x3ecbbd10 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mp4> Latency query failed
+0:00:01.837264397  2649 0xffff20000b70 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mix> Latency query failed
+0:00:01.837303565  2649 0xffff20000b70 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mp4> Latency query failed
+0:00:01.839744426  2649 0xffff20003120 WARN                    v4l2 gstv4l2object.c:3560:gst_v4l2_object_reset_compose_region:<dec:sink> Failed to get default compose rectangle with VIDIOC_G_SELECTION: Invalid argument
+0:00:01.851194125  2649 0xffff20003550 WARN                    v4l2 gstv4l2object.c:2472:gst_v4l2_object_get_streamparm:<dec:src> VIDIOC_G_PARM failed
+0:00:01.852037903  2649 0xffff20003550 WARN                    v4l2 gstv4l2object.c:3570:gst_v4l2_object_reset_compose_region:<dec:src> Failed to set default compose rectangle with VIDIOC_S_SELECTION: Invalid argument
+0:00:01.853458158  2649 0xffff200028c0 WARN         qtimlvconverter mlvconverter.c:1739:gst_ml_video_converter_translate_video_caps:<pre> Unsupported format: NV12, falling back to RGB!
+0:00:01.928162224  2649 0xffff20003550 WARN          v4l2bufferpool gstv4l2bufferpool.c:1386:gst_v4l2_buffer_pool_dqbuf:<dec:pool0:src> Driver should never set v4l2_buffer.field to ANY
+frame: 640x480
+0:00:02.002446850  2649 0xffff200013d0 WARN              video-info video-info.c:240:validate_chroma_site: chroma-site only makes sense for YUV formats, ENCODED is none
+0:00:02.002481330  2649 0xffff200013d0 WARN              video-info video-info.c:549:gst_video_info_from_caps: invalid chroma-site, using default
+0:00:02.002516175  2649 0xffff200013d0 WARN                    v4l2 gstv4l2object.c:3560:gst_v4l2_object_reset_compose_region:<enc:src> Failed to get default compose rectangle with VIDIOC_G_SELECTION: Invalid argument
+0:00:02.002566177  2649 0xffff200013d0 WARN              video-info video-info.c:240:validate_chroma_site: chroma-site only makes sense for YUV formats, ENCODED is none
+0:00:02.002571698  2649 0xffff200013d0 WARN              video-info video-info.c:549:gst_video_info_from_caps: invalid chroma-site, using default
+0:00:02.002591698  2649 0xffff200013d0 WARN              video-info video-info.c:240:validate_chroma_site: chroma-site only makes sense for YUV formats, ENCODED is none
+0:00:02.002613314  2649 0xffff200013d0 WARN              video-info video-info.c:549:gst_video_info_from_caps: invalid chroma-site, using default
+0:00:02.002625762  2649 0xffff200013d0 WARN              video-info video-info.c:240:validate_chroma_site: chroma-site only makes sense for YUV formats, ENCODED is none
+0:00:02.002629668  2649 0xffff200013d0 WARN              video-info video-info.c:549:gst_video_info_from_caps: invalid chroma-site, using default
+0:00:02.009856937  2649 0xffff200013d0 WARN          v4l2bufferpool gstv4l2bufferpool.c:882:gst_v4l2_buffer_pool_start:<enc:pool0:src> Uncertain or not enough buffers, enabling copy threshold
+0:00:02.016778153  2649 0xffff20004240 WARN          v4l2bufferpool gstv4l2bufferpool.c:1386:gst_v4l2_buffer_pool_dqbuf:<enc:pool0:src> Driver should never set v4l2_buffer.field to ANY
+EVENT {"event": "bag_set_down", "t": 29.567, "bag_id": 1, "bag_class": "handbag", "owner_track": 6, "bag_box": [0.7606, 0.6625, 0.0304, 0.0875], "owner_rule": "carrier", "source": "aboda_v11.mp4", "frame": 886}
+EVENT {"event": "owner_away", "t": 29.6, "bag_id": 1, "bag_class": "handbag", "owner_track": 6, "bag_box": [0.7613, 0.6659, 0.0288, 0.0823], "away_s": 0.0, "source": "aboda_v11.mp4", "frame": 887}
+EVENT {"event": "removed_by_other", "t": 32.2, "bag_id": 1, "bag_class": "handbag", "owner_track": 6, "bag_box": [0.7654, 0.6657, 0.028, 0.059], "away_s": 0.03, "by_track": 33, "was_alert": false, "source": "aboda_v11.mp4", "frame": 965}
+EVENT {"event": "bag_set_down", "t": 40.833, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.8091, 0.521, 0.0189, 0.05], "owner_rule": "nearest", "source": "aboda_v11.mp4", "frame": 1224}
+EVENT {"event": "owner_away", "t": 49.533, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.8088, 0.5234, 0.0195, 0.0449], "away_s": 0.0, "source": "aboda_v11.mp4", "frame": 1485}
+EVENT {"event": "owner_back", "t": 49.867, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.8088, 0.5234, 0.0195, 0.0449], "away_s": 0.33, "source": "aboda_v11.mp4", "frame": 1495}
+EVENT {"event": "owner_away", "t": 50.133, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.8088, 0.5234, 0.0195, 0.0449], "away_s": 0.0, "source": "aboda_v11.mp4", "frame": 1503}
+EVENT {"event": "owner_back", "t": 57.333, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.7535, 0.4728, 0.0267, 0.0776], "away_s": 2.9, "source": "aboda_v11.mp4", "frame": 1719}
+EVENT {"event": "removed_by_other", "t": 57.867, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.7358, 0.4621, 0.0253, 0.0729], "by_track": 2, "was_alert": false, "source": "aboda_v11.mp4", "frame": 1735}
+EVENT {"event": "bag_set_down", "t": 77.667, "bag_id": 7, "bag_class": "suitcase", "owner_track": 16, "bag_box": [0.1941, 0.5908, 0.0315, 0.065], "owner_rule": "carrier", "source": "aboda_v11.mp4", "frame": 2329}
+EVENT {"event": "owner_away", "t": 78.167, "bag_id": 7, "bag_class": "suitcase", "owner_track": 16, "bag_box": [0.194, 0.5927, 0.0302, 0.0638], "away_s": 0.0, "source": "aboda_v11.mp4", "frame": 2344}
+EVENT {"event": "owner_reassigned", "t": 83.2, "bag_id": 7, "bag_class": "suitcase", "owner_track": 30, "bag_box": [0.1929, 0.5868, 0.032, 0.0607], "away_s": 0.03, "previous_owner": 16, "source": "aboda_v11.mp4", "frame": 2495}
+EVENT {"event": "owner_away", "t": 104.867, "bag_id": 7, "bag_class": "suitcase", "owner_track": 30, "bag_box": [0.1921, 0.5777, 0.0302, 0.0789], "away_s": 0.0, "source": "aboda_v11.mp4", "frame": 3145}
+EVENT {"event": "owner_back", "t": 105.633, "bag_id": 7, "bag_class": "suitcase", "owner_track": 30, "bag_box": [0.2217, 0.4877, 0.0267, 0.0707], "away_s": 0.03, "source": "aboda_v11.mp4", "frame": 3168}
+EVENT {"event": "removed_by_other", "t": 127.167, "bag_id": 7, "bag_class": "suitcase", "owner_track": 30, "bag_box": [0.1955, 0.5838, 0.026, 0.0827], "by_track": 9, "was_alert": false, "source": "aboda_v11.mp4", "frame": 3814}
+EVENT {"event": "bag_set_down", "t": 141.3, "bag_id": 21, "bag_class": "handbag", "owner_track": 46, "bag_box": [0.0259, 0.6542, 0.055, 0.1805], "owner_rule": "carrier", "source": "aboda_v11.mp4", "frame": 4238}
+EVENT {"event": "picked_up_by_owner", "t": 143.067, "bag_id": 21, "bag_class": "handbag", "owner_track": 46, "bag_box": [0.0348, 0.6786, 0.0376, 0.1178], "by_track": 46, "source": "aboda_v11.mp4", "frame": 4291}
+frames=4501 wall=123.4s end-to-end=36.5 FPS overlay=4.1 ms/frame
+os_same_file_description couldn't determine if two DRM fds reference the same file description. (Operation not permitted)
+Let's just assume that file descriptors for the same file probablyshare the file description instead. This may cause problems whenthat isn't the case.
+/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+ # LIBNATIVE: No alternate configuration present in libnative_tls.conf or from LIBNATIVE_CONFIG environment variable - using default thread-local behavior.
+Mon Dec 07 2026 15:12:42.831513: WARNING: Non-GPU dev. Using default alignment of 128
+Mon Dec 07 2026 15:12:42.864062: Initilized EGL display version: 1.5
+/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc

@@ -1,0 +1,17 @@
+{"event": "bag_set_down", "t": 29.567, "bag_id": 1, "bag_class": "handbag", "owner_track": 6, "bag_box": [0.7606, 0.6625, 0.0304, 0.0875], "owner_rule": "carrier", "source": "aboda_v11.mp4", "frame": 886}
+{"event": "owner_away", "t": 29.6, "bag_id": 1, "bag_class": "handbag", "owner_track": 6, "bag_box": [0.7613, 0.6659, 0.0288, 0.0823], "away_s": 0.0, "source": "aboda_v11.mp4", "frame": 887}
+{"event": "removed_by_other", "t": 32.2, "bag_id": 1, "bag_class": "handbag", "owner_track": 6, "bag_box": [0.7654, 0.6657, 0.028, 0.059], "away_s": 0.03, "by_track": 33, "was_alert": false, "source": "aboda_v11.mp4", "frame": 965}
+{"event": "bag_set_down", "t": 40.833, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.8091, 0.521, 0.0189, 0.05], "owner_rule": "nearest", "source": "aboda_v11.mp4", "frame": 1224}
+{"event": "owner_away", "t": 49.533, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.8088, 0.5234, 0.0195, 0.0449], "away_s": 0.0, "source": "aboda_v11.mp4", "frame": 1485}
+{"event": "owner_back", "t": 49.867, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.8088, 0.5234, 0.0195, 0.0449], "away_s": 0.33, "source": "aboda_v11.mp4", "frame": 1495}
+{"event": "owner_away", "t": 50.133, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.8088, 0.5234, 0.0195, 0.0449], "away_s": 0.0, "source": "aboda_v11.mp4", "frame": 1503}
+{"event": "owner_back", "t": 57.333, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.7535, 0.4728, 0.0267, 0.0776], "away_s": 2.9, "source": "aboda_v11.mp4", "frame": 1719}
+{"event": "removed_by_other", "t": 57.867, "bag_id": 7, "bag_class": "suitcase", "owner_track": 7, "bag_box": [0.7358, 0.4621, 0.0253, 0.0729], "by_track": 2, "was_alert": false, "source": "aboda_v11.mp4", "frame": 1735}
+{"event": "bag_set_down", "t": 77.667, "bag_id": 7, "bag_class": "suitcase", "owner_track": 16, "bag_box": [0.1941, 0.5908, 0.0315, 0.065], "owner_rule": "carrier", "source": "aboda_v11.mp4", "frame": 2329}
+{"event": "owner_away", "t": 78.167, "bag_id": 7, "bag_class": "suitcase", "owner_track": 16, "bag_box": [0.194, 0.5927, 0.0302, 0.0638], "away_s": 0.0, "source": "aboda_v11.mp4", "frame": 2344}
+{"event": "owner_reassigned", "t": 83.2, "bag_id": 7, "bag_class": "suitcase", "owner_track": 30, "bag_box": [0.1929, 0.5868, 0.032, 0.0607], "away_s": 0.03, "previous_owner": 16, "source": "aboda_v11.mp4", "frame": 2495}
+{"event": "owner_away", "t": 104.867, "bag_id": 7, "bag_class": "suitcase", "owner_track": 30, "bag_box": [0.1921, 0.5777, 0.0302, 0.0789], "away_s": 0.0, "source": "aboda_v11.mp4", "frame": 3145}
+{"event": "owner_back", "t": 105.633, "bag_id": 7, "bag_class": "suitcase", "owner_track": 30, "bag_box": [0.2217, 0.4877, 0.0267, 0.0707], "away_s": 0.03, "source": "aboda_v11.mp4", "frame": 3168}
+{"event": "removed_by_other", "t": 127.167, "bag_id": 7, "bag_class": "suitcase", "owner_track": 30, "bag_box": [0.1955, 0.5838, 0.026, 0.0827], "by_track": 9, "was_alert": false, "source": "aboda_v11.mp4", "frame": 3814}
+{"event": "bag_set_down", "t": 141.3, "bag_id": 21, "bag_class": "handbag", "owner_track": 46, "bag_box": [0.0259, 0.6542, 0.055, 0.1805], "owner_rule": "carrier", "source": "aboda_v11.mp4", "frame": 4238}
+{"event": "picked_up_by_owner", "t": 143.067, "bag_id": 21, "bag_class": "handbag", "owner_track": 46, "bag_box": [0.0348, 0.6786, 0.0376, 0.1178], "by_track": 46, "source": "aboda_v11.mp4", "frame": 4291}

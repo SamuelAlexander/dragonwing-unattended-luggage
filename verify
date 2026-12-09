@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Checks that run without the board: the unit tests (luggage logic, zones and lines),
+# the recorded board runs replayed through the current logic (they must reproduce the
+# published evaluations in results/*/eval.json), and the README lint where check-prose
+# is installed.
+set -euo pipefail
+cd "$(dirname "$0")"
+python3 scripts/tests/test_luggage.py
+python3 scripts/tests/test_analytics.py
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+for set in aboda caviar; do
+  python3 scripts/evaluate.py "test-data/$set/labels.csv" "results/$set" --out "$tmp/$set.md" > /dev/null
+  python3 - "$tmp/$set.json" "results/$set/eval.json" <<'PY'
+import json, sys
+new, published = (json.load(open(p)) for p in sys.argv[1:])
+if new != published:
+    sys.exit("%s no longer reproduces:\n%s" % (sys.argv[2], json.dumps(new, indent=1)))
+print("ok %s reproduces" % sys.argv[2])
+PY
+done
+if command -v check-prose > /dev/null; then check-prose README.md; fi

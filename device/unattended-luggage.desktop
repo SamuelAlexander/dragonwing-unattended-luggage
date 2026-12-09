@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Unattended Luggage
+Comment=Live unattended-bag alerts on the Dragonwing IQ-9075 NPU (IMSDK)
+Exec=@ROOT@/device/launch.sh
+Icon=@ROOT@/device/icon.png
+Terminal=false
+StartupNotify=false
+Categories=Video;Security;
+Keywords=luggage;camera;AI;NPU;IMSDK;Dragonwing;

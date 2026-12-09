@@ -1,0 +1,2 @@
+{"backend": "cpu-xnnpack", "threads": 8, "input": [1, 640, 640, 3], "dtype": "<class 'numpy.uint8'>", "runs": 100, "mean_ms": 34.97, "p50_ms": 34.69, "p90_ms": 35.55, "fps": 28.6}
+{"backend": "cpu-xnnpack", "threads": 1, "input": [1, 640, 640, 3], "dtype": "<class 'numpy.uint8'>", "runs": 100, "mean_ms": 215.8, "p50_ms": 215.8, "p90_ms": 215.88, "fps": 4.6}

@@ -1,0 +1,28 @@
+camera: /dev/video2 (MX Brio)
+os_same_file_description couldn't determine if two DRM fds reference the same file description. (Operation not permitted)
+Let's just assume that file descriptors for the same file probablyshare the file description instead. This may cause problems whenthat isn't the case.
+INFO: Initialized TensorFlow Lite runtime.
+VERBOSE: Replacing 329 out of 329 node(s) with delegate (TfLiteQnnDelegate) node, yielding 1 partitions for the whole graph.
+0:00:01.406073401   250 0xffff4c0013d0 WARN                 v4l2src gstv4l2src.c:994:gst_v4l2src_query:<src> Can't give latency since framerate isn't fixated !
+0:00:01.406272182   250 0xffff4c0013d0 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mix> Latency query failed
+0:00:01.408108411   250     0x18cd2f90 WARN                 v4l2src gstv4l2src.c:994:gst_v4l2src_query:<src> Can't give latency since framerate isn't fixated !
+0:00:01.408142844   250     0x18cd2f90 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mix> Latency query failed
+0:00:01.408166337   250     0x18cd2f90 WARN                 v4l2src gstv4l2src.c:994:gst_v4l2src_query:<src> Can't give latency since framerate isn't fixated !
+0:00:01.408115183   250 0xffff4c0013d0 WARN                 v4l2src gstv4l2src.c:994:gst_v4l2src_query:<src> Can't give latency since framerate isn't fixated !
+0:00:01.408198269   250 0xffff4c0013d0 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mix> Latency query failed
+0:00:01.408226295   250 0xffff4c0013d0 WARN                 v4l2src gstv4l2src.c:994:gst_v4l2src_query:<src> Can't give latency since framerate isn't fixated !
+0:00:01.408240516   250 0xffff4c0013d0 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mix> Latency query failed
+0:00:01.409283858   250 0xffff4c0013d0 WARN                 v4l2src gstv4l2src.c:994:gst_v4l2src_query:<src> Can't give latency since framerate isn't fixated !
+0:00:01.409316884   250 0xffff4c0013d0 WARN              aggregator gstaggregator.c:2334:gst_aggregator_query_latency_unlocked:<mix> Latency query failed
+0:00:01.410390024   250 0xffff4c0028c0 WARN                    v4l2 gstv4l2object.c:5083:gst_v4l2_object_set_crop:<src:src> VIDIOC_S_CROP failed
+0:00:01.411397944   250 0xffff4c0028c0 WARN                    v4l2 gstv4l2object.c:3560:gst_v4l2_object_reset_compose_region:<src:src> Failed to get default compose rectangle with VIDIOC_G_SELECTION: Invalid argument
+0:00:01.412946784   250 0xffff4c0028c0 WARN          v4l2bufferpool gstv4l2bufferpool.c:882:gst_v4l2_buffer_pool_start:<src:pool0:src> Uncertain or not enough buffers, enabling copy threshold
+0:00:02.212471106   250 0xffff4c002490 WARN         qtimlvconverter mlvconverter.c:1739:gst_ml_video_converter_translate_video_caps:<pre> Unsupported format: NV12, falling back to RGB!
+frame: 1920x1080
+0:00:02.287417500   250 0xffff4c0028c0 WARN                 v4l2src gstv4l2src.c:1345:gst_v4l2src_create:<src> lost frames detected: count = 1 - ts: 0:00:00.875319226
+frames=2163 wall=74.7s end-to-end=29.0 FPS overlay=5.4 ms/frame
+/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:38:dummy call to rpcmem_init, rpcmem APIs will be used from libxdsprpc
+ # LIBNATIVE: No alternate configuration present in libnative_tls.conf or from LIBNATIVE_CONFIG environment variable - using default thread-local behavior.
+Wed Dec 09 2026 06:52:36.889274: WARNING: Non-GPU dev. Using default alignment of 128
+Wed Dec 09 2026 06:52:37.636067: Initilized EGL display version: 1.5
+/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/avante-tools/prebuilt/dsp/hexagon-sdk-5.5.5/ipc/fastrpc/rpcmem/src/rpcmem_android.c:42:dummy call to rpcmem_deinit, rpcmem APIs will be used from libxdsprpc

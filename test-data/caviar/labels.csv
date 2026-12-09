@@ -1,0 +1,5 @@
+take,set_down,owner_leaves,owner_back,picked_up,picked_up_by,aspect
+caviar_leftbag,37.8,39.8,52.2,54.2,P1,1.3333
+caviar_atchair,18.2,21.5,33.9,37.0,P1,1.3333
+caviar_pickedup,20.1,28.4,37.8,40.6,P1,1.3333
+caviar_leftbox,22.8,,,,,1.3333

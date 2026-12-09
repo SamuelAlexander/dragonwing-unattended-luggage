@@ -1,0 +1,16 @@
+{
+  "event": "alert",
+  "t": 58.425,
+  "bag_id": 5,
+  "bag_class": "handbag",
+  "owner_track": 6,
+  "bag_box": [
+    0.2307,
+    0.3996,
+    0.1198,
+    0.1167
+  ],
+  "away_s": 10.01,
+  "source": "aboda_v10.mp4",
+  "frame": 1750
+}

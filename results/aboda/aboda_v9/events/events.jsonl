@@ -1,0 +1,3 @@
+{"event": "bag_set_down", "t": 31.932, "bag_id": 1, "bag_class": "handbag", "owner_track": 8, "bag_box": [0.5624, 0.2602, 0.1345, 0.1862], "owner_rule": "carrier", "source": "aboda_v9.mp4", "frame": 956}
+{"event": "owner_away", "t": 40.807, "bag_id": 1, "bag_class": "handbag", "owner_track": 8, "bag_box": [0.4149, 0.1997, 0.1261, 0.3218], "away_s": 1.0, "source": "aboda_v9.mp4", "frame": 1222}
+{"event": "alert", "t": 49.816, "bag_id": 1, "bag_class": "handbag", "owner_track": 8, "bag_box": [0.5758, 0.295, 0.0902, 0.1458], "away_s": 10.01, "source": "aboda_v9.mp4", "frame": 1492}

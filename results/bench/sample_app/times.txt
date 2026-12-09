@@ -1,0 +1,8 @@
+# 2026-12-09, on the board, in ~/luggage/results/bench/sample_app, container started with
+# scripts/start_container.sh. The command, then its output:
+# for i in 1 2 3; do s=$(date +%s.%N); docker exec qimsdk21 gst-ai-object-detection \
+#   --config-file=/home/qimsdk/luggage/configs/gst-ai-object-detection.json > run_$i.log 2>&1; \
+#   rc=$?; e=$(date +%s.%N); echo "run $i exit=$rc wall=$(echo "$e - $s" | bc) s"; done
+run 1 exit=0 wall=20.087332844 s
+run 2 exit=0 wall=18.276348537 s
+run 3 exit=0 wall=18.086744582 s

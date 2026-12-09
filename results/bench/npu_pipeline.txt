@@ -1,0 +1,7 @@
+frames=3056 wall=16.5s end-to-end=185.2 FPS
+frames=3056 wall=16.9s end-to-end=180.5 FPS
+frames=3056 wall=16.8s end-to-end=181.6 FPS
+1 n 3056 mean 4.93 p50 4.88 p90 5.177
+2 n 3056 mean 5.0 p50 4.932 p90 5.242
+3 n 3056 mean 4.96 p50 4.901 p90 5.222
+preproc mean 0.86

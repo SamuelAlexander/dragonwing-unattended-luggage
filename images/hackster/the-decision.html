@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- The bag states from the README's Mermaid diagram ("The decision"), drawn in the brand
+     style for sites that don't render Mermaid. Colours match the overlay: blue attended,
+     amber owner away, red alert. Render:
+       /opt/homebrew/bin/node ~/Projects/studio/brand/tools/shoot.mjs shots.json
+     with [{"url": "images/hackster/the-decision.html", "out": "images/hackster/the-decision.png", "w": 1440, "h": 440}] -->
+<html lang="en"><head><meta charset="utf-8"><title>The decision</title>
+<style>
+  @font-face { font-family: "Montserrat"; src: url("../../assets/fonts/Montserrat-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Montserrat"; src: url("../../assets/fonts/Montserrat-Bold.ttf"); font-weight: 700; }
+  :root { --bg: #0A0B0D; --card: #1E222B; --line: #30343C; --arrow: #686F7C; --text: #F2F3F5;
+          --text-2: #969CA6; --accent: #3253DC; --warn: #FFB224; --alert-fill: #B21820; }
+  html, body { margin: 0; background: var(--bg); }
+  .frame { position: relative; width: 1440px; height: 440px; background: var(--bg); color: var(--text);
+           font-family: "Montserrat", sans-serif; overflow: hidden; }
+  .card { position: absolute; top: 200px; width: 220px; height: 96px; box-sizing: border-box; padding: 16px 18px;
+          background: var(--card); border: 2px solid var(--line); border-left: 6px solid var(--accent); }
+  .card .name { font-weight: 700; font-size: 26px; line-height: 1.15; white-space: nowrap; }
+  .card .sub { font-weight: 600; font-size: 17px; color: var(--text-2); margin-top: 6px; }
+  .card.moving { border-left-color: var(--arrow); }
+  .card.away { border-left-color: var(--warn); }
+  .card.alert { background: var(--alert-fill); border: 0; padding: 18px 18px 18px 24px; }
+  .card.alert .sub { color: var(--text); }
+  svg { position: absolute; inset: 0; }
+  svg path { fill: none; stroke: var(--arrow); stroke-width: 3; }
+  svg .dot { fill: var(--arrow); stroke: none; }
+  svg text { fill: var(--text-2); font: 600 18px "Montserrat", sans-serif; }
+</style></head>
+<body><div class="frame">
+  <div class="card moving" style="left:40px"><div class="name">Moving</div><div class="sub">Not yet still</div></div>
+  <div class="card" style="left:440px"><div class="name">Attended</div><div class="sub">Owner nearby</div></div>
+  <div class="card away" style="left:810px"><div class="name">Owner away</div><div class="sub">Timer running</div></div>
+  <div class="card alert" style="left:1180px"><div class="name">Alert</div><div class="sub">Unattended bag</div></div>
+
+  <svg viewBox="0 0 1440 440">
+    <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#686F7C" stroke="none"/></marker></defs>
+    <!-- start -->
+    <circle class="dot" cx="150" cy="60" r="12"/>
+    <path d="M150 72 V197" marker-end="url(#head)"/>
+    <text x="168" y="142">bag detected</text>
+    <!-- forward -->
+    <path d="M260 264 H437" marker-end="url(#head)"/>
+    <text x="350" y="222" text-anchor="middle">still for 2 s,</text>
+    <text x="350" y="246" text-anchor="middle">owner assigned</text>
+    <path d="M660 264 H807" marker-end="url(#head)"/>
+    <text x="735" y="246" text-anchor="middle">owner leaves</text>
+    <path d="M1030 264 H1177" marker-end="url(#head)"/>
+    <text x="1105" y="246" text-anchor="middle">gone for 10 s</text>
+    <!-- owner back: from Owner away and from Alert -->
+    <path d="M1290 200 V120 H550 V197" marker-end="url(#head)"/>
+    <path d="M920 200 V120"/>
+    <circle class="dot" cx="920" cy="120" r="6"/>
+    <text x="735" y="106" text-anchor="middle">owner back</text>
+    <!-- picked up: from Attended, Owner away and Alert -->
+    <path d="M1290 296 V370 H150 V299" marker-end="url(#head)"/>
+    <path d="M550 296 V370"/>
+    <path d="M920 296 V370"/>
+    <circle class="dot" cx="550" cy="370" r="6"/>
+    <circle class="dot" cx="920" cy="370" r="6"/>
+    <text x="350" y="400" text-anchor="middle">picked up</text>
+  </svg>
+</div></body></html>
