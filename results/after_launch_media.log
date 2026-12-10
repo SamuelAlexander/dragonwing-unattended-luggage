@@ -1,0 +1,15 @@
+# 2026-12-10, on the Mac, from the repository root:
+# uv run --with opencv-python-headless --with pillow --with numpy python scripts/render_cases.py
+cases: aboda_v1 t=58.33 alert=True bag_seen=47.4% of 779 frames
+cases: aboda_v2 t=82.50 alert=False bag_seen=12.5% of 690 frames
+cases: aboda_v3 t=81.50 alert=False bag_seen=0.0% of 946 frames
+cases: aboda_v4 t=34.00 alert=False bag_seen=4.6% of 766 frames
+cases: aboda_v5 t=77.00 alert=False bag_seen=0.1% of 1469 frames
+cases: aboda_v7 t=133.23 alert=True bag_seen=27.6% of 914 frames
+cases: aboda_v8 t=135.50 alert=False bag_seen=0.5% of 794 frames
+cases: aboda_v9 t=49.82 alert=True bag_seen=66.4% of 780 frames
+cases: aboda_v10 t=58.42 alert=True bag_seen=86.8% of 839 frames
+flat_backpack: 34 in hand, max 64.9% at 41.07 s; 121 flat, max 41.7% at 57.76 s
+id_swap: ID 2 at 46.03 s as person 91.4%
+id_swap: ID 2 at 112.40 s as suitcase 62.0%
+caviar_lobby: frame 1150, gt boxes [{'h': '22', 'w': '16', 'xc': '310', 'yc': '112'}], bag in 0 of 410 frames while it stood
