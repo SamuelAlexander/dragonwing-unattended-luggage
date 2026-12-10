@@ -7,7 +7,8 @@ Pair every bag with its owner and raise an alert when the owner leaves it behind
 **Software:** Qualcomm IMSDK 2.1, the Docker image with its Python App Builder  
 **Model:** YOLOX w8a8 from Qualcomm's IMSDK samples, no training  
 **Difficulty:** Intermediate  
-**Time:** About 2 hours, most of it downloads  
+**Time:** About 2 hours, most of it the 4 GB IMSDK container download  
+**No board yet?** Step 6 replays my board runs on any computer with Python 3, in about a second  
 **Repository:** https://github.com/SamuelAlexander/dragonwing-unattended-luggage
 
 ![A corridor camera pairs a backpack with its owner and starts a timer when the owner walks away. The view zooms out to six cameras whose alerts arrive on a security desk panel. The clip ends on a diagram of the IMSDK pipeline on the IQ-9075: each element, what it does, and whether it runs on the video codec, the GPU, the NPU or the CPU](images/hero.gif)
