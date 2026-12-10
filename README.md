@@ -136,7 +136,7 @@ Python draws boxes and labels onto a transparent layer the size of the video, an
 
 - A Dragonwing IQ-9075 EVK running Ubuntu 24.04, set up with [Qualcomm's guide](https://dragonwingdocs.qualcomm.com/Ubuntu/devices/iq9075-evk/set-up-the-device)
 - SSH access to the board
-- About 6 GB of free disk on the board: the container image takes 4.0 GB, Qualcomm's samples 0.7 GB, and ABODA 0.3 GB plus 0.2 GB once converted
+- About 6 GB of free disk on the board, for 5.2 GB of downloads plus room to record: the container image takes 4.0 GB, Qualcomm's samples 0.7 GB, and ABODA 0.3 GB plus 0.2 GB once converted
 - Test video: the [ABODA dataset](https://github.com/kevinlin311tw/ABODA), or your own H.264 footage
 - A USB webcam that gives 1920x1080 MJPEG at 30 FPS, and a monitor, for the live view in Step 5 (a 720p webcam works too, see Step 5)
 
@@ -309,7 +309,7 @@ python3 scripts/evaluate.py test-data/aboda/labels.csv results/aboda
 
 Six at once is the number that matters on a real site. Each copy of the app decoded, detected, tracked, drew and encoded its own 1080p video, and with all six running each stayed above the 30 FPS of a typical camera, so one board has room for six. I tested with video files, not six live cameras. `scripts/six_streams.sh` repeats the test, and `results/bench/README.md` says how each number was measured.
 
-In 9 of ABODA's clips I could time by eye when an owner left a bag behind, and the app caught 4 of them: the corridor and three classrooms. Three alerts came about 10 seconds after the owner walked out of view; one came early, when an owner half hidden by furniture dropped out of tracking. It raised no false alert in any of the 11 clips, including two and a half minutes of a crowded station concourse. Most misses were bags the detector never saw: lying on the ground far from the camera, or not a COCO class at all, like a white box. In CAVIAR's overhead lobby, YOLOX found the people but none of the bags, even in crops enlarged three to four times. COCO's bags are mostly carried and seen from the side, so for bags on floors at your camera's angle, train the detector on exactly that (see Going further).
+In 9 of ABODA's clips I could time by eye when an owner left a bag behind, and the app caught 4 of them: the corridor and three classrooms. Three alerts came about 10 seconds after the owner walked out of view; one came early, when an owner half hidden by furniture dropped out of tracking. It raised no false alert in any of the 11 clips, including two and a half minutes of a crowded station concourse. Most misses were bags the detector never saw: lying on the ground far from the camera, or not a COCO class at all, like a white box. In CAVIAR's overhead lobby, YOLOX found the people but none of the bags, even in crops enlarged 4 times. COCO's bags are mostly carried and seen from the side, so for bags on floors at your camera's angle, train the detector on exactly that (see Going further).
 
 ## Project structure
 

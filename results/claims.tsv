@@ -4,7 +4,8 @@ dl_image	4 GB	measured	results/bench/README.md	3.99 GB	docker image ls on the bo
 dl_samples	0.7 GB	measured	results/bench/README.md	691 MB	du -sh ~/Downloads/qimsdk_samples
 dl_aboda	0.3 GB	measured	results/bench/README.md	270 MB (270,330,488 bytes)	GitHub API sizes of ABODA's AVI files
 dl_aboda264	0.2 GB	measured	results/bench/README.md	172 MB	du -sh test-data/aboda
-disk	6 GB	derived	-	-	dl_image + dl_samples + dl_aboda + dl_aboda264 = 4.0 + 0.7 + 0.3 + 0.2 = 5.2 GB, rounded up for room to record
+downloads	5.2 GB	derived	-	-	dl_image + dl_samples + dl_aboda + dl_aboda264 = 4.0 + 0.7 + 0.3 + 0.2
+disk	6 GB	estimate	-	-	the 5.2 GB of downloads plus room for the app's recordings and snapshots
 time	2 hours	estimate	-	-	Sam's walk-through of the guide, mostly the container download
 alert	10 s	config	scripts/luggage.py	alert_after_s: float = 10.0	the alert threshold; Results' 'about 10 seconds' latencies are eval.md alert_t minus labelled leave times
 static	2 s	config	scripts/luggage.py	static_s: float = 2.0	how long a bag must hold still to count as set down
