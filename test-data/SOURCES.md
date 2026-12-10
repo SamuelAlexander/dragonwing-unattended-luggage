@@ -47,7 +47,10 @@ from and what we may do with it.
   `scripts/run_batch.sh test-data/<set>_zoom results/<set>_zoom --no-snapshots`.
 - ABODA, 3x: `ffmpeg -i aboda/aboda_v2.mp4 -an -vf "crop=240:160:345:18,scale=720:480:flags=lanczos"
   -c:v libx264 -preset veryfast -crf 16 -pix_fmt yuv420p aboda_zoom/aboda_v2.mp4`, and the
-  same for `aboda_v3` with `crop=240:160:116:150`.
+  same for `aboda_v3` with `crop=240:160:116:150`. That crop's top edge cuts the owner at the
+  chest while he stands by the bag (geometry review, 2026-12-10); `crop=240:160:116:95` keeps
+  him whole and the bag inside. Use it for any re-run; `results/aboda_zoom/aboda_v3` came
+  from the 116:150 crop and was not re-run.
 - CAVIAR, 4x, from the original 384x288 files:
   `ffmpeg -i <clip>.mpg -an -vf "crop=192:144:<x>:<y>,scale=768:576:flags=lanczos" -c:v libx264
   -preset veryfast -crf 16 -pix_fmt yuv420p -r 25 caviar_zoom/<name>.mp4` with x:y =
