@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Render the guide's 56-second video: the hero clip, then the numbers and the link.
 
-   0-32 s    the hero clip (render_hero.py), unchanged
+   0-32 s    the hero clip (render_hero.py), with the corner mark (--hero-corner, top-right:
+             the only corner the HUD leaves clear in both heroes; the Short marks below it)
   32-43 s    "Measured on the board": NPU vs CPU per frame, one stream, six streams
   43-50 s    "Tested on public footage": what the ABODA evaluation found
   50-56 s    the title, the repository and the licence
@@ -312,6 +313,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--hero", required=True, help="the hero clip from render_hero.py")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--hero-corner", default="tr", choices=("tr", "tl", "br", "bl", "none"),
+                    help="where the corner mark goes on the hero frames (default tr; none for the old cut)")
     ap.add_argument("--vertical", action="store_true", help="9:16 for Shorts, Reels and TikTok (give the 4:5 hero)")
     ap.add_argument("--preview", type=float, nargs="*", help="write PNG stills at these times (s) instead")
     a = ap.parse_args()
@@ -348,11 +351,21 @@ def main():
          "-map", "0:v", "-map", "1:a", "-shortest", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
          "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "128k", a.out],
         stdin=subprocess.PIPE)
+    hero_mark = None
+    if a.hero_corner != "none" and not a.vertical:   # the Short already marks below the footage
+        import brand_mark
+        hero_mark = brand_mark.mark_image(H)
+        hero_pos, _ = brand_mark.placement(W, H, a.hero_corner, hero_mark)
     last = None
     count = 0
     for f in hero_frames(a.hero, W, H):
-        enc.stdin.write(finish(f).tobytes())
-        last, count = f, count + 1
+        out = f
+        if hero_mark:
+            im = Image.fromarray(f)
+            im.paste(hero_mark[0], hero_pos, hero_mark[0])
+            out = np.asarray(im)
+        enc.stdin.write(finish(out).tobytes())
+        last, count = f, count + 1   # the crossfade starts unmarked: one mark per frame
     nx = int(XFADE * FPS)
     for k in range(n_after):
         f = sc.frame(k)

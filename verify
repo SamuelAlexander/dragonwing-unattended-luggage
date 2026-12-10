@@ -21,3 +21,6 @@ PY
 done
 if command -v check-prose > /dev/null; then check-prose README.md; fi
 if command -v check-claims > /dev/null; then check-claims . | tail -1; test "${PIPESTATUS[0]}" -eq 0; fi
+# every published image, GIF and video carries the corner mark (studio brand); .brandignore lists the inputs
+CB=$HOME/Projects/studio/bin/check-brand
+if [ -x "$CB" ]; then PATH=/opt/homebrew/bin:$PATH "$CB" images media | tail -1; test "${PIPESTATUS[0]}" -eq 0; fi

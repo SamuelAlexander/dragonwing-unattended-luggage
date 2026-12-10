@@ -1,7 +1,8 @@
 <!doctype html>
 <!-- The bag states from the README's Mermaid diagram ("The decision"), drawn in the brand
      style for sites that don't render Mermaid. Colours match the overlay: blue attended,
-     amber owner away, red alert. Render:
+     amber owner away, red alert. The 3 % mark pattern and the corner mark follow the studio
+     brand's diagram template. Render:
        /opt/homebrew/bin/node ~/Projects/studio/brand/tools/shoot.mjs shots.json
      with [{"url": "images/hackster/the-decision.html", "out": "images/hackster/the-decision.png", "w": 1440, "h": 440}] -->
 <html lang="en"><head><meta charset="utf-8"><title>The decision</title>
@@ -11,7 +12,7 @@
   :root { --bg: #0A0B0D; --card: #1E222B; --line: #30343C; --arrow: #686F7C; --text: #F2F3F5;
           --text-2: #969CA6; --accent: #3253DC; --warn: #FFB224; --alert-fill: #B21820; }
   html, body { margin: 0; background: var(--bg); }
-  .frame { position: relative; width: 1440px; height: 440px; background: var(--bg); color: var(--text);
+  .frame { position: relative; width: 1440px; height: 440px; background: var(--bg) url(../../assets/logo/pattern-tile.svg); color: var(--text);
            font-family: "Montserrat", sans-serif; overflow: hidden; }
   .card { position: absolute; top: 200px; width: 220px; height: 96px; box-sizing: border-box; padding: 16px 18px;
           background: var(--card); border: 2px solid var(--line); border-left: 6px solid var(--accent); }
@@ -25,6 +26,7 @@
   svg path { fill: none; stroke: var(--arrow); stroke-width: 3; }
   svg .dot { fill: var(--arrow); stroke: none; }
   svg text { fill: var(--text-2); font: 600 18px "Montserrat", sans-serif; }
+  .logo { position: absolute; right: 32px; bottom: 20px; height: 24px; opacity: .35; }  /* Sam's corner mark */
 </style></head>
 <body><div class="frame">
   <div class="card moving" style="left:40px"><div class="name">Moving</div><div class="sub">Not yet still</div></div>
@@ -60,4 +62,5 @@
     <circle class="dot" cx="920" cy="370" r="6"/>
     <text x="350" y="400" text-anchor="middle">picked up</text>
   </svg>
+  <img class="logo" src="../../assets/logo/sam-mark-on-dark.svg" alt="">
 </div></body></html>

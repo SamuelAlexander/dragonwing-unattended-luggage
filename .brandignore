@@ -1,0 +1,8 @@
+# Files check-brand skips: inputs and checks, never published as they are.
+media/thumbs/nologo/
+# the photos the thumbnails are cut from
+media/thumbs/photo-*.png
+# the Short's safe-zone check sheet (safezone-sheet)
+*-safezone.png
+# earlier cuts kept as backups
+*-v1.mp4

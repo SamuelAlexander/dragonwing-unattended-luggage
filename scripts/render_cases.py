@@ -9,7 +9,8 @@ Writes four 1600x900 PNGs to media/after-launch/ and prints every number they sh
   flat_backpack.png  ABODA video 1: the bag's confidence over time, in hand and lying flat
   id_swap.png        ABODA video 11: one tracker ID as a person, then as a suitcase
   caviar_lobby.png   CAVIAR LeftBag: the people found, the ground-truth bag not found
-Boxes are the board's detections from results/*_tracks.jsonl; nothing is added.
+Boxes are the board's detections from results/*_tracks.jsonl; nothing is added. Each still
+carries the studio corner mark and the 3 % pattern behind it (scripts/brand_mark.py).
 """
 import csv
 import json
@@ -19,6 +20,8 @@ import re
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+import brand_mark  # the corner mark and the 3 % pattern (studio brand)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "media", "after-launch")
@@ -83,7 +86,7 @@ def wrap(d, text, f, width):
 
 def canvas(title, subtitle, h=H):
     """Title and a subtitle wrapped to the width; returns the image, its drawer and the y below."""
-    im = Image.new("RGB", (W, h), BG)
+    im = brand_mark.with_pattern(Image.new("RGB", (W, h), BG))   # tiles and panels cover it
     d = ImageDraw.Draw(im)
     d.text((60, 44), title, font=font("ExtraBold", 46), fill=TEXT)
     f = font("SemiBold", 24)
@@ -118,6 +121,13 @@ def paste_tile(im, frame, box, boxes=(), highlight=None):
                 chip(d, (r[0], r[1] - 26), f"person {conf:.0f}%", TEXT)
     im.paste(tile, (x0, y0))
     ImageDraw.Draw(im).rectangle((x0 - 2, y0 - 2, x0 + bw + 1, y0 + bh + 1), outline=LINE, width=2)
+
+
+def save(im, name):
+    """Stamp the corner mark in the quietest corner and write the still."""
+    im, corner = brand_mark.stamp(im)
+    im.save(os.path.join(OUT, name))
+    print(f"{name}: mark {corner}")
 
 
 def cases():
@@ -155,7 +165,7 @@ def cases():
         d.text((x, y + 313 + 10), label, font=font("Bold", 20), fill=colour)
         d.text((x, y + 313 + 38), f"a bag detected in {seen:.0f}% of frames", font=font("SemiBold", 17), fill=TEXT_2)
         print(f"cases: {take} t={t:.2f} alert={take in alerts} bag_seen={seen:.1f}% of {len(win)} frames")
-    im.save(os.path.join(OUT, "cases_aboda.png"))
+    save(im, "cases_aboda.png")
 
 
 def flat_backpack():
@@ -201,7 +211,7 @@ def flat_backpack():
         d.text((x, y + 304), cap, font=font("Bold", 18), fill=TEXT)
     print(f"flat_backpack: {len(carried)} in hand, max {max(carried)[0]:.1f}% at {tc:.2f} s; "
           f"{len(flat)} flat, max {max(flat)[0]:.1f}% at {tf:.2f} s")
-    im.save(os.path.join(OUT, "flat_backpack.png"))
+    save(im, "flat_backpack.png")
 
 
 ARROW_C = (104, 111, 124)
@@ -222,7 +232,7 @@ def id_swap(tid=2):
                fill=TEXT if b[1] == "person" else ACCENT_LINE)
         print(f"id_swap: ID {tid} at {t:.2f} s as {b[1]} {b[2]}%")
     d.text((60, top + 560), "In this clip, 25 of the tracker's 52 IDs were a person at one moment and a bag at another.", font=font("SemiBold", 20), fill=TEXT_2)
-    im.save(os.path.join(OUT, "id_swap.png"))
+    save(im, "id_swap.png")
 
 
 def caviar_lobby(frame_no=1150):
@@ -257,7 +267,7 @@ def caviar_lobby(frame_no=1150):
     for i, (s, c) in enumerate(lines):
         d.text((tx, 200 + i * 48 + (i // 2) * 30), s, font=font("Bold" if c == TEXT else "SemiBold", 30), fill=c)
     print(f"caviar_lobby: frame {frame_no}, gt boxes {gt}, bag in {bag_frames} of {len(window)} frames while it stood")
-    im.save(os.path.join(OUT, "caviar_lobby.png"))
+    save(im, "caviar_lobby.png")
 
 
 if __name__ == "__main__":
