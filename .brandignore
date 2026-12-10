@@ -5,4 +5,4 @@ media/thumbs/photo-*.png
 # the Short's safe-zone check sheet (safezone-sheet)
 *-safezone.png
 # earlier cuts kept as backups
-*-v1.mp4
+*-v[0-9].mp4
