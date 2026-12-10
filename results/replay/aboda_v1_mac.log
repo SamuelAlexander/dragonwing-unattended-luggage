@@ -1,0 +1,23 @@
+# 2026-12-10, on the Mac (Apple Silicon), system Python 3.9.6, from the repository root:
+# /usr/bin/time -p /usr/bin/python3 scripts/replay.py results/aboda/aboda_v1_tracks.jsonl --aspect 1.3333
+## run 1
+{"event": "bag_set_down", "t": 44.244, "bag_id": 2, "bag_class": "handbag", "owner_track": 7, "bag_box": [0.1964, 0.6425, 0.0621, 0.1162], "owner_rule": "carrier", "frame": 1325}
+{"event": "owner_away", "t": 48.282, "bag_id": 2, "bag_class": "handbag", "owner_track": 7, "bag_box": [0.203, 0.6471, 0.0644, 0.1131], "away_s": 0.0, "frame": 1446}
+{"event": "alert", "t": 58.325, "bag_id": 2, "bag_class": "handbag", "owner_track": 7, "bag_box": [0.2085, 0.6773, 0.0853, 0.0753], "away_s": 10.01, "frame": 1747}
+real 0.14
+user 0.11
+sys 0.01
+## run 2
+{"event": "bag_set_down", "t": 44.244, "bag_id": 2, "bag_class": "handbag", "owner_track": 7, "bag_box": [0.1964, 0.6425, 0.0621, 0.1162], "owner_rule": "carrier", "frame": 1325}
+{"event": "owner_away", "t": 48.282, "bag_id": 2, "bag_class": "handbag", "owner_track": 7, "bag_box": [0.203, 0.6471, 0.0644, 0.1131], "away_s": 0.0, "frame": 1446}
+{"event": "alert", "t": 58.325, "bag_id": 2, "bag_class": "handbag", "owner_track": 7, "bag_box": [0.2085, 0.6773, 0.0853, 0.0753], "away_s": 10.01, "frame": 1747}
+real 0.13
+user 0.11
+sys 0.01
+## run 3
+{"event": "bag_set_down", "t": 44.244, "bag_id": 2, "bag_class": "handbag", "owner_track": 7, "bag_box": [0.1964, 0.6425, 0.0621, 0.1162], "owner_rule": "carrier", "frame": 1325}
+{"event": "owner_away", "t": 48.282, "bag_id": 2, "bag_class": "handbag", "owner_track": 7, "bag_box": [0.203, 0.6471, 0.0644, 0.1131], "away_s": 0.0, "frame": 1446}
+{"event": "alert", "t": 58.325, "bag_id": 2, "bag_class": "handbag", "owner_track": 7, "bag_box": [0.2085, 0.6773, 0.0853, 0.0753], "away_s": 10.01, "frame": 1747}
+real 0.14
+user 0.11
+sys 0.01

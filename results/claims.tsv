@@ -1,0 +1,51 @@
+id	claim	kind	source	match	how
+# Every number in README.md and the launch kit (media/launch*), traced to its source. Check: check-claims
+dl_image	4 GB	measured	results/bench/README.md	3.99 GB	docker image ls on the board, 2026-12-09
+dl_samples	0.7 GB	measured	results/bench/README.md	691 MB	du -sh ~/Downloads/qimsdk_samples
+dl_aboda	0.3 GB	measured	results/bench/README.md	270 MB (270,330,488 bytes)	GitHub API sizes of ABODA's AVI files
+dl_aboda264	0.2 GB	measured	results/bench/README.md	172 MB	du -sh test-data/aboda
+disk	6 GB	derived	-	-	dl_image + dl_samples + dl_aboda + dl_aboda264 = 4.0 + 0.7 + 0.3 + 0.2 = 5.2 GB, rounded up for room to record
+time	2 hours	estimate	-	-	Sam's walk-through of the guide, mostly the container download
+alert	10 s	config	scripts/luggage.py	alert_after_s: float = 10.0	the alert threshold; Results' 'about 10 seconds' latencies are eval.md alert_t minus labelled leave times
+static	2 s	config	scripts/luggage.py	static_s: float = 2.0	how long a bag must hold still to count as set down
+adopt	5 s	config	scripts/luggage.py	adopt_after_s: float = 5.0	staying next to an unattended bag this long takes it over
+conf_new	25%	config	scripts/luggage.py	bag_confirm_conf: float = 25.0	confidence a new bag needs once
+conf_keep	12%	config	scripts/luggage.py	bag_keep_conf: float = 12.0	confidence that keeps a confirmed bag alive
+coco	80 classes	external	https://cocodataset.org/	-	COCO's 80 object categories
+post_default	5 detections	config	scripts/luggage_app.py	(its default is 5)	qtimlpostprocess 'results' default, from gst-inspect-1.0 on the board
+npu	4.9 ms	measured	results/bench/npu_pipeline.txt	p50 4.88	qtimltflite per-frame timing, run 1 of 3 (4.88/4.93/4.90)
+cpu8	35.0 ms	measured	results/bench/cpu_xnnpack.jsonl	"mean_ms": 34.97	bench_cpu.py --threads 8 --runs 100
+cpu_threads	8 threads	measured	results/bench/cpu_xnnpack.jsonl	"threads": 8	bench_cpu.py --threads 8
+cpu1	215.8 ms	measured	results/bench/cpu_xnnpack.jsonl	"mean_ms": 215.8	bench_cpu.py --threads 1 --runs 100
+e2e	172 FPS	measured	results/bench/six_streams/one_1080p/run_1.log	end-to-end=172.0 FPS	scripts/six_streams.sh, one stream alone
+six	36.8 FPS	measured	results/bench/six_streams/six_1080p/run_3.log	end-to-end=36.8 FPS	scripts/six_streams.sh, six 1080p streams at once
+six_total	220 frames	measured	results/bench/README.md	about 220 frames a second	sum of the six streams
+cpu_idle	60%	measured	results/bench/README.md	about 60% idle	top snapshot during the six-stream run
+overlay	4 ms	measured	results/bench/six_streams/one_1080p/run_1.log	overlay=3.7 ms	overlay per 1080p frame, one stream
+live	29 FPS	measured	results/bench/live/mxbrio_1080p.log	end-to-end=29.0 FPS	MX Brio live view, 75 s run
+live_icon	30 FPS	measured	results/bench/live/icon_session_2026-12-07.log	end-to-end=29.9 FPS	MX Brio from the desktop icon, 1,322.6 s session
+cam_rate	30 FPS	measured	results/bench/README.md	delivers 30 FPS	v4l2-ctl --get-parm on the MX Brio
+sample_fast	18 s	measured	results/bench/sample_app/times.txt	wall=18.086744582 s	gst-ai-object-detection, fastest of 3 runs
+sample_slow	20 s	measured	results/bench/sample_app/times.txt	wall=20.087332844 s	gst-ai-object-detection, slowest of 3 runs
+sample_len	102 s	derived	-	-	video.mp4's 3,056 frames (results/bench/README.md) / 30 FPS = 101.9 s
+idswap	25 of 52	measured	results/aboda/track_stats.md	25 of 52 track IDs	the script in track_stats.md over aboda_v11_tracks.jsonl
+ids	52 track IDs	measured	results/aboda/track_stats.md	25 of 52 track IDs	same run
+conf_hand	65%	measured	results/aboda/track_stats.md	15 to 65%	video 1 backpack in its owner's hand, max
+conf_flat	42%	measured	results/aboda/track_stats.md	16 to 42%	video 1 backpack lying flat, max
+caught	4 of 9	measured	results/aboda/eval.json	"abandonments_detected": "4/9"	scripts/evaluate.py test-data/aboda/labels.csv results/aboda
+timed	9 clips	measured	results/aboda/eval.json	"abandonments_detected": "4/9"	the ABODA clips with a hand-labelled leave time
+clips	11 clips	measured	results/bench/README.md	ABODA's 11 AVI videos	all of ABODA, run with scripts/run_batch.sh (batch.log); no false alerts per events.jsonl
+replay_alert	58.3 s	measured	results/aboda/aboda_v1/events/events.jsonl	"t": 58.325	the alert time in ABODA video 1, replayed
+replay_time	0.14 s	measured	results/replay/aboda_v1_mac.log	real 0.14	/usr/bin/time -p on the Mac, 3 runs
+zoom	4 times	config	test-data/SOURCES.md	CAVIAR, 4x	CAVIAR crops 192x144 scaled to 768x576
+vid_len	56 s	measured	results/media_probe.log	duration=56.000000	ffprobe of the three launch videos
+vid_size	8.5 MB	measured	results/media_probe.log	size 8.5 MB	the 4:5 video for X
+hero_len	32 s	config	scripts/render_video.py	0-32 s    the hero clip	the hero clip's span in the video
+numbers_len	24 s	derived	-	-	vid_len - hero_len = 56 - 32
+first_run	5 minutes	estimate	-	-	the launch skill's target for a first visible result; also Sam's 5-minute launch-day slots
+goal_min	45 s	estimate	-	-	the project goal's video length range, lower end
+goal_max	75 s	estimate	-	-	the project goal's video length range, upper end
+sam_eve	20 minutes	estimate	-	-	Sam's launch-evening time, the sum of the #16 slots
+sam_slot	10 min	estimate	-	-	Sam's 21:00 replies slot
+shorts	3 minutes	external	https://support.google.com/youtube/answer/15424877	-	YouTube's Shorts length limit, read 2026-12-08
+awesome	11 stars	external	https://github.com/qualcomm/awesome-qualcomm-developer	-	star count read 2026-12-09

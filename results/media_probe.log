@@ -1,0 +1,17 @@
+# 2026-12-10, on the Mac, from the repository root: the launch videos in media/ (not in git), measured with
+# /opt/homebrew/bin/ffprobe -v error -show_entries format=duration,size:stream=width,height -of compact <file>; sizes in MB are bytes / 1e6
+media/unattended-luggage-56s.mp4
+stream|width=1440|height=1080
+stream
+format|duration=56.000000|size=9024843
+size 9.0 MB
+media/unattended-luggage-56s-4x5.mp4
+stream|width=1080|height=1350
+stream
+format|duration=56.000000|size=8510120
+size 8.5 MB
+media/unattended-luggage-short.mp4
+stream|width=1080|height=1920
+stream
+format|duration=56.000000|size=10449899
+size 10.4 MB

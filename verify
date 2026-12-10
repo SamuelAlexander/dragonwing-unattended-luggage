@@ -20,3 +20,4 @@ print("ok %s reproduces" % sys.argv[2])
 PY
 done
 if command -v check-prose > /dev/null; then check-prose README.md; fi
+if command -v check-claims > /dev/null; then check-claims . | tail -1; test "${PIPESTATUS[0]}" -eq 0; fi
