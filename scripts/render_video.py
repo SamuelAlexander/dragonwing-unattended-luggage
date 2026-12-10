@@ -28,6 +28,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS = os.path.join(HERE, "..", "assets", "fonts")
+LOGO = os.path.join(HERE, "..", "assets", "logo")   # from the studio brand (tokens.py), copied in
 FPS = 30
 
 # Colours, RGB (the palette of hud.py and render_hero.py)
@@ -48,6 +49,47 @@ XFADE = 0.5                          # from the hero's last frame into the first
 FADE = 0.35                          # each element fades in over this long
 
 
+_marks = {}
+
+
+def paste_logo(img, cx, top, size, alpha=1.0):
+    """Sam's mark, white, centred on x=cx, its top at y=top, size px square, faded by alpha."""
+    if size not in _marks:
+        _marks[size] = Image.open(os.path.join(LOGO, "sam-mark-white-512.png")).convert("RGBA").resize(
+            (size, size), Image.LANCZOS)
+    mark = _marks[size]
+    if alpha < 1.0:
+        mark = mark.copy()
+        mark.putalpha(mark.getchannel("A").point(lambda v: round(v * max(0.0, alpha))))
+    img.paste(mark, (round(cx - size / 2), round(top)), mark)
+
+
+def paste_bug(img, frac=0.035, alpha=0.35, right=None, bottom=None):
+    """The corner mark (brand tokens.paste_bug): frac of the frame height tall, 35 % white, bottom-right,
+    3 % of the height in from both edges unless right and bottom (its outer edges) are given."""
+    W, H = img.size
+    mark_h = frac * H
+    size = round(mark_h / 0.8935)            # the PNG is square, the mark 89.35 % of its side
+    mark_w = mark_h * 104 / 117.779
+    right = W - 0.03 * H if right is None else right
+    bottom = H - 0.03 * H if bottom is None else bottom
+    paste_logo(img, right - mark_w / 2, bottom - mark_h - (size - mark_h) / 2, size, alpha)
+
+
+def pattern(W, H):
+    """The 3 % mark pattern, the background of every card (brand tokens.paste_pattern)."""
+    img = Image.new("RGB", (W, H), BG)
+    s = H / 1080
+    tile = Image.open(os.path.join(LOGO, "pattern-tile.png")).convert("RGBA")
+    tile = tile.resize((max(1, round(240 * s)), max(1, round(416 * s))), Image.LANCZOS)
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    for ty in range(0, H, tile.height):
+        for tx in range(0, W, tile.width):
+            layer.alpha_composite(tile, (tx, ty))
+    img.paste(layer, (0, 0), layer)
+    return img
+
+
 def ease(x):
     x = min(1.0, max(0.0, x))
     return x * x * (3 - 2 * x)
@@ -64,6 +106,8 @@ class Scenes:
         # 1 unit = 1 px on the 1440x1080 frame; portrait layouts are drawn for 1080 wide
         self.u = W / 1080 if self.portrait else min(W / 1440, H / 1080)
         self.cache = {}
+        self.bg = pattern(W, H)
+        self.bug = True        # the corner mark on the cards; off when the frame gets its own
 
     def px(self, v):
         return int(round(v * self.u))
@@ -75,11 +119,20 @@ class Scenes:
         return self.cache[key]
 
     def text(self, d, xy, s, weight, size, col, a, anchor="ls"):
-        d.text(xy, s, font=self.font(weight, size), fill=mix(BG, col, a), anchor=anchor)
+        if a > 0.01:
+            d.text(xy, s, font=self.font(weight, size), fill=(*col, round(255 * min(1.0, a))), anchor=anchor)
+
+    def fill(self, box, col, a):
+        """A rectangle of col faded in by a over whatever is under it (the pattern)."""
+        x1, y1, x2, y2 = (int(round(v)) for v in box)
+        if a <= 0 or x2 <= x1 or y2 <= y1:
+            return
+        under = self.img.crop((x1, y1, x2 + 1, y2 + 1))
+        self.img.paste(Image.blend(under, Image.new("RGB", under.size, col), min(1.0, a)), (x1, y1))
 
     def card(self, d, x1, y1, x2, y2, a):
-        d.rectangle([x1, y1, x2, y2], fill=mix(BG, CARD, a))
-        d.rectangle([x1, y1, x1 + max(3, self.px(6)) - 1, y2], fill=mix(BG, ACCENT, a))
+        self.fill((x1, y1, x2, y2), CARD, a)
+        self.fill((x1, y1, x1 + max(3, self.px(6)) - 1, y2), ACCENT, a)
 
     def title(self, d, s, a, y=None):
         y = self.px(96) if y is None else y
@@ -111,7 +164,7 @@ class Scenes:
             self.text(d, (x1 + pad, cy + bh / 2), name, "SemiBold", 32, TEXT_2, a, anchor="lm")
             w = (bx2 - bx1) * ms / 35.0 * grow
             if w >= 1:
-                d.rectangle([bx1, cy, bx1 + w, cy + bh], fill=mix(BG, fill, a))
+                self.fill((bx1, cy, bx1 + w, cy + bh), fill, a)
             if grow > 0.05:
                 self.text(d, (bx1 + w + self.px(20), cy + bh / 2), f"{ms:.1f} ms", "Bold", 36,
                           tcol, a * ease((grow - 0.05) / 0.3), anchor="lm")
@@ -147,8 +200,8 @@ class Scenes:
                 self.text(d, (x1 + pad, y + self.px(250)), line2, "SemiBold", 30, TEXT_2, a)
             else:
                 self.text(d, (x1 + pad, y + h / 2), big, "ExtraBold", 110, col, a, anchor="lm")
-                self.text(d, (x1 + pad + self.px(330), y + h / 2 - self.px(10)), line1, "Bold", 38, TEXT, a)
-                self.text(d, (x1 + pad + self.px(330), y + h / 2 + self.px(46)), line2, "SemiBold", 32, TEXT_2, a)
+                self.text(d, (x1 + pad + self.px(400), y + h / 2 - self.px(10)), line1, "Bold", 38, TEXT, a)
+                self.text(d, (x1 + pad + self.px(400), y + h / 2 + self.px(46)), line2, "SemiBold", 32, TEXT_2, a)
         a = ease((t - 3.4) / FADE)
         y = top + 2 * (h + gap) + self.px(40)
         note = ["Most misses were bags the detector never saw:", "small, on the floor, far from the camera."]
@@ -172,7 +225,8 @@ class Scenes:
         self.card(d, x1, y1, x2, y2, a)
         for j, s in enumerate(lines):
             yy = (y1 + y2) / 2 + (j - (len(lines) - 1) / 2) * lh
-            d.text((self.W / 2 + self.px(3), yy), s, font=f, fill=mix(BG, TEXT, a), anchor="mm")
+            if a > 0.01:
+                d.text((self.W / 2 + self.px(3), yy), s, font=f, fill=(*TEXT, round(255 * a)), anchor="mm")
         a = ease((t - 1.2) / FADE)
         self.text(d, (self.W / 2, y2 + self.px(80)), "Free guide and code, Apache-2.0", "SemiBold", 34, TEXT_2, a,
                   anchor="ms")
@@ -180,15 +234,18 @@ class Scenes:
     def frame(self, k):
         """Frame k of the scenes after the hero (RGB array)."""
         t = k / FPS
-        img = Image.new("RGB", (self.W, self.H), BG)
-        d = ImageDraw.Draw(img)
+        img = self.img = self.bg.copy()
+        d = ImageDraw.Draw(img, "RGBA")              # RGBA fills blend over the pattern
         for name, length in SCENES:
             if t < length:
                 getattr(self, name)(d, t)
+                if self.bug:      # one logo per frame: only the small corner mark (brand skill)
+                    paste_bug(img)
                 out = np.asarray(img)
                 fade = min(1.0, (length - t) / 0.3) if name != SCENES[-1][0] else min(1.0, (length - t) / 0.8)
                 if fade < 1.0:
-                    out = (BG + (out - np.array(BG)) * max(0.0, fade)).astype(np.uint8)
+                    bg = np.asarray(self.bg).astype(np.float32)
+                    out = (bg + (out - bg) * max(0.0, fade)).astype(np.uint8)
                 return out
             t -= length
         return np.asarray(img)
@@ -214,16 +271,40 @@ def size_of(path):
     return int(w), int(h)
 
 
+# Shorts and Reels cover the edges of a 9:16 frame with their own buttons and captions: keep
+# everything inside this box (media skill, "Every video in three shapes"; at 1080x1920).
+SAFE = (60, 220, 940, 1480)          # x1, y1, x2, y2
+
+
+_vbg = {}
+
+
+def vbox(W, H):
+    """Where a W x H (4:5) frame goes in the 9:16 one: x, y, width, height."""
+    x1, y1, x2, y2 = SAFE
+    fw = x2 - x1 - 40                              # 840 x 1050 for a 4:5 frame, 20 px in from each side
+    return round((x1 + x2) / 2 - fw / 2), y1 + 96, fw, round(H * fw / W)   # title in the 96 px above
+
+
+def vertical_bg(VW=1080, VH=1920):
+    if "bg" not in _vbg:
+        _vbg["bg"] = pattern(VW, VH)
+    return _vbg["bg"]
+
+
 def vertical(frame, W, H, VW=1080, VH=1920):
-    """Place a 4:5 frame in a 9:16 one: a title above, the board name below."""
-    img = Image.new("RGB", (VW, VH), BG)
-    img.paste(Image.fromarray(frame).resize((VW, round(H * VW / W)), Image.LANCZOS), (0, (VH - round(H * VW / W)) // 2))
+    """Place a 4:5 frame in a 9:16 one, all inside the safe box: a title above, a line below."""
+    img = vertical_bg(VW, VH).copy()
+    x1, y1, x2, y2 = SAFE
+    cx = (x1 + x2) / 2
+    fx, fy, fw, fh = vbox(W, H)
+    img.paste(Image.fromarray(frame).resize((fw, fh), Image.LANCZOS), (fx, fy))
     d = ImageDraw.Draw(img)
-    top = (VH - round(H * VW / W)) // 2
-    f1 = ImageFont.truetype(os.path.join(FONTS, "Montserrat-ExtraBold.ttf"), 64)
+    f1 = ImageFont.truetype(os.path.join(FONTS, "Montserrat-ExtraBold.ttf"), 56)
     f2 = ImageFont.truetype(os.path.join(FONTS, "Montserrat-SemiBold.ttf"), 34)
-    d.text((VW / 2, top / 2 - 10), "Unattended bag alerts", font=f1, fill=TEXT, anchor="mm")
-    d.text((VW / 2, top / 2 + 56), "on one edge board", font=f2, fill=TEXT_2, anchor="mm")
+    d.text((cx, y1 + 66), "Unattended bag alerts", font=f1, fill=TEXT, anchor="ms")
+    d.text((cx, min(fy + fh + 52, y2 - 8)), "on one edge board", font=f2, fill=TEXT_2, anchor="ms")
+    paste_bug(img, right=fx + fw, bottom=y2 - 8)   # under the frame, inside the safe box, off the footage
     return np.asarray(img)
 
 
@@ -236,6 +317,10 @@ def main():
     a = ap.parse_args()
     W, H = size_of(a.hero)
     sc = Scenes(W, H)
+    if a.vertical:  # the cards' pattern is the 9:16 one under the frame, so no seam shows
+        sc.bug = False  # the Short carries one corner mark of its own, inside the safe box
+        fx, fy, fw, fh = vbox(W, H)
+        sc.bg = vertical_bg().crop((fx, fy, fx + fw, fy + fh)).resize((W, H), Image.LANCZOS)
     n_after = int(sum(length for _, length in SCENES) * FPS)
     finish = (lambda f: vertical(f, W, H)) if a.vertical else (lambda f: f)
     OW, OH = (1080, 1920) if a.vertical else (W, H)

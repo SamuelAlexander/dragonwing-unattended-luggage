@@ -40,7 +40,7 @@ replay_alert	58.3 s	measured	results/aboda/aboda_v1/events/events.jsonl	"t": 58.
 replay_time	0.14 s	measured	results/replay/aboda_v1_mac.log	real 0.14	/usr/bin/time -p on the Mac, 3 runs
 zoom	4 times	config	test-data/SOURCES.md	CAVIAR, 4x	CAVIAR crops 192x144 scaled to 768x576
 vid_len	56 s	measured	results/media_probe.log	duration=56.000000	ffprobe of the three launch videos
-vid_size	8.5 MB	measured	results/media_probe.log	size 8.5 MB	the 4:5 video for X
+vid_size	8.7 MB	measured	results/media_probe.log	size 8.7 MB	the 4:5 video for X
 hero_len	32 s	config	scripts/render_video.py	0-32 s    the hero clip	the hero clip's span in the video
 numbers_len	24 s	derived	-	-	vid_len - hero_len = 56 - 32
 first_run	5 minutes	estimate	-	-	the launch skill's target for a first visible result; also Sam's 5-minute launch-day slots
