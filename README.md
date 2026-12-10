@@ -299,6 +299,8 @@ python3 scripts/evaluate.py test-data/aboda/labels.csv results/aboda
 
 ## Results
 
+![The results as cards. Measured on the board: YOLOX inference takes 4.9 ms per frame on the NPU against 35.0 ms on 8 CPU threads; one 1080p video runs at 172 FPS end to end, overlay included; six 1080p videos at once run at 36.8 FPS each. Tested on public footage: 4 of 9 left bags caught in the ABODA clips, and 0 false alerts in 11 clips. It ends on the repo link](images/numbers.gif)
+
 | What | Measured on the board |
 |---|---|
 | YOLOX on the NPU, inference only | 4.9 ms per frame |

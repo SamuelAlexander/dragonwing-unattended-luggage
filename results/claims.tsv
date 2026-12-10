@@ -50,3 +50,4 @@ sam_eve	20 minutes	estimate	-	-	Sam's launch-evening time, the sum of the #16 sl
 sam_slot	10 min	estimate	-	-	Sam's 21:00 replies slot
 shorts	3 minutes	external	https://support.google.com/youtube/answer/15424877	-	YouTube's Shorts length limit, read 2026-12-08
 awesome	11 stars	external	https://github.com/qualcomm/awesome-qualcomm-developer	-	star count read 2026-12-09
+false_alerts	0 false alerts	measured	results/aboda/eval.json	"false_alerts_total": 0	scripts/evaluate.py test-data/aboda/labels.csv results/aboda covers the 9 timed clips; the 11 clips' events.jsonl hold 4 alerts in all (v1, v7, v9, v10), the 4 eval.json counts as caught

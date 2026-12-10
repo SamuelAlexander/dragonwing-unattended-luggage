@@ -15,18 +15,14 @@ card or footage. Run it once per rendered file: it does not detect an existing m
 
 Needs Pillow and numpy; GIFs also need ffmpeg (the arm64 one, /opt/homebrew/bin).
 
-This repo's images, each stamped once on its fresh render (the margins clear table and panel
-borders; checked by eye at full size):
+This repo's images, each stamped once on its fresh render (the margins clear panel borders;
+checked by eye at full size):
     brand_mark.py --corner br --margin 0.05 --margin-x 0.12 images/overlay.png
     brand_mark.py --pattern images/how-it-works.png
-    brand_mark.py --pattern --margin 0.07 images/hackster/project-structure.png \
-        images/hackster/the-pipeline-element-by-element.png
-    brand_mark.py --pattern --corner br --margin 0.1 --margin-x 0.125 images/hackster/results.png
-    brand_mark.py --pattern --corner br --margin 0.1 --margin-x 0.16 \
-        images/hackster/step-3-run-the-luggage-app-on-a-video.png
     brand_mark.py images/hero.gif                     # top-right, the corner the HUD leaves clear
     brand_mark.py --pattern media/thumbs/hackster-cover-4x3.png media/thumbs/hackster-cover-diagram-4x3.png
-images/hackster/the-decision.png carries the mark in its HTML; render_cases.py and
+The table and tree PNGs in images/hackster come marked from studio's article_pngs.py, and
+the-decision.png carries the mark in its HTML. render_cases.py and
 render_video.py stamp their own output.
 """
 import argparse

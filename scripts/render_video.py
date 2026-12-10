@@ -14,6 +14,14 @@ results/aboda/eval.md). Silent, with a silent audio track so every platform acce
     python3 render_video.py --hero ../results/wall/hero_4x5.mp4 --out ../media/unattended-luggage-56s-4x5.mp4
     python3 render_video.py --hero ../results/wall/hero_4x5.mp4 --vertical --out ../media/unattended-luggage-short.mp4
     python3 render_video.py --hero ../results/wall/hero_4x3.mp4 --preview 34 41 46 53 --out still.png
+The numbers alone (24 s, for the README's Results section and later posts; --hero sets the size):
+    python3 render_video.py --numbers-only --hero ../results/wall/hero_4x3.mp4 --out ../media/unattended-luggage-numbers.mp4
+    python3 render_video.py --numbers-only --hero ../results/wall/hero_4x5.mp4 --out ../media/unattended-luggage-numbers-4x5.mp4
+    python3 render_video.py --numbers-only --hero ../results/wall/hero_4x5.mp4 --vertical --out ../media/unattended-luggage-numbers-short.mp4
+The README's numbers GIF (960 px, 10 FPS, 2.1 MB), from the 4:3 numbers cut:
+    ffmpeg -i ../media/unattended-luggage-numbers.mp4 -vf "fps=10,scale=960:-1:flags=lanczos,palettegen=max_colors=128" pal.png
+    ffmpeg -i ../media/unattended-luggage-numbers.mp4 -i pal.png \
+        -lavfi "fps=10,scale=960:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=none" -loop 0 ../images/numbers.gif
 
 Needs numpy, Pillow and ffmpeg (with libx264).
 """
@@ -315,6 +323,8 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--hero-corner", default="tr", choices=("tr", "tl", "br", "bl", "none"),
                     help="where the corner mark goes on the hero frames (default tr; none for the old cut)")
+    ap.add_argument("--numbers-only", action="store_true",
+                    help="only the scenes after the hero, fading in from the pattern (--hero still sets the size)")
     ap.add_argument("--vertical", action="store_true", help="9:16 for Shorts, Reels and TikTok (give the 4:5 hero)")
     ap.add_argument("--preview", type=float, nargs="*", help="write PNG stills at these times (s) instead")
     a = ap.parse_args()
@@ -358,7 +368,7 @@ def main():
         hero_pos, _ = brand_mark.placement(W, H, a.hero_corner, hero_mark)
     last = None
     count = 0
-    for f in hero_frames(a.hero, W, H):
+    for f in ([] if a.numbers_only else hero_frames(a.hero, W, H)):
         out = f
         if hero_mark:
             im = Image.fromarray(f)
@@ -369,9 +379,10 @@ def main():
     nx = int(XFADE * FPS)
     for k in range(n_after):
         f = sc.frame(k)
-        if k < nx and last is not None:
+        if k < nx and (last is not None or a.numbers_only):
             e = ease(k / nx)
-            f = (last.astype(np.float32) * (1 - e) + f.astype(np.float32) * e).astype(np.uint8)
+            start = np.asarray(sc.bg) if last is None else last
+            f = (start.astype(np.float32) * (1 - e) + f.astype(np.float32) * e).astype(np.uint8)
         enc.stdin.write(finish(f).tobytes())
     enc.stdin.close()
     enc.wait()
