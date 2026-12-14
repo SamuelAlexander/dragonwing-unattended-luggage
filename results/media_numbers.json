@@ -1,0 +1,12 @@
+{
+ "npu_ms": 4.88,
+ "cpu8_ms": 34.97,
+ "cpu_threads": 8,
+ "e2e_fps": 172.0,
+ "six_fps": 36.8,
+ "caught": 4,
+ "timed": 9,
+ "clips": 11,
+ "false_alerts": 0,
+ "alert_s": 10.0
+}
