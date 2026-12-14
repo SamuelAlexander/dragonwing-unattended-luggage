@@ -31,9 +31,11 @@ What you'll learn:
 
 ## See it in action
 
-![Two frames of the overlay on ABODA video 1. Left, at 0:45: the owner tagged Owner and the bag tagged Bag in blue, joined by a thin line. Right, at 0:59: the bag in a red box under a solid red label, Unattended, with the seconds since its owner left; passers-by are marked by white corners](images/overlay.png)
+![Two frames of ABODA video 1 replayed through the app. Left, at 0:45: the owner tagged Owner and the bag tagged Bag in blue, a second person beside the owner left unmarked. Right, at 0:59: the bag in a red box under a solid red label, Unattended 0:11, and a passer-by marked by white corners](images/overlay.png)
 
-Every person the detector finds gets four white corners. When someone sets a bag down, the app tags them "Owner" and the bag "Bag" in blue, joined by a line. If the owner walks off, the bag turns amber and reads "Owner away", counting the seconds. At 10 seconds the app sends the alert to the security desk: the bag's box turns red, under a solid red label, "Unattended", with the time since the owner left.
+The app's overlay, `scripts/hud.py`, puts a white box round every person. When someone sets a bag down, the app tags them "Owner" and the bag "Bag" in blue, joined by a line. If the owner walks off, the bag turns amber and reads "Owner away", counting the seconds. At 10 seconds the app sends the alert to the security desk: the bag's box turns red under a solid red label, "Unattended", with the time since the owner left, and the panel at the top left changes from "All clear" to "Unattended bag".
+
+The pictures in this guide are the app's own replays, with its tags, states and timers, drawn in the lighter style I use for publication: white corners instead of a box for people without a bag, left out where they overlap an owner's box, and no panel.
 
 The footage comes from two public research datasets of left-luggage scenes, ABODA and CAVIAR (credits at the end). The clip at the top is built from ABODA videos with `scripts/render_hero.py`: each video's tracker output was recorded on the board and replayed through the app's logic, so the boxes and states are the app's own. Detections that would only distract were tidied away; nothing was added.
 
@@ -327,7 +329,10 @@ dragonwing-unattended-luggage/
 │   ├── evaluate.py         scores a run against labelled event times
 │   ├── start_container.sh  starts the IMSDK container for this project
 │   ├── six_streams.sh      six copies of the app at once
-│   └── render_hero.py      the clip at the top of this guide
+│   ├── render_hero.py      the clip at the top of this guide
+│   ├── hero_gif.py         the clip as images/hero.gif, with the state colours kept
+│   ├── brand_photos.py     the overlay still, the diagram's photos and the covers, from the app's replay
+│   └── media_numbers.py    the video's numbers, read from the board logs in results/
 ├── configs/                Qualcomm's detection sample, pointed at YOLOX on the NPU
 ├── device/, install.sh     the desktop icon for the live mode
 ├── test-data/              where the test videos come from, and their event labels
@@ -358,5 +363,5 @@ dragonwing-unattended-luggage/
 - **ABODA**: K. Lin et al., "Abandoned Object Detection via Temporal Consistency Modeling and Back-Tracing Verification for Visual Surveillance," IEEE TIFS, 2015, [doi:10.1109/TIFS.2015.2408263](https://doi.org/10.1109/TIFS.2015.2408263). Frames shown with the authors' permission; get the videos from https://github.com/kevinlin311tw/ABODA.
 - **CAVIAR**: EC Funded CAVIAR project/IST 2001 37540, INRIA lobby clips, http://homepages.inf.ed.ac.uk/rbf/CAVIAR/.
 - **YOLOX** and sample media: Qualcomm's IMSDK samples.
-- **IQ-9075 EVK photo**: Qualcomm's [product image](https://www.qualcomm.com/developer/hardware/qualcomm-iq-9075-evaluation-kit-evk), cut out from its background (`assets/iq9075_evk.png`).
+- **IQ-9075 EVK photo**: Qualcomm's [product image](https://www.qualcomm.com/developer/hardware/qualcomm-iq-9075-evaluation-kit-evk), cut out from its background (`assets/iq9075_evk.png`), and a copy with its violet toned down for the clip (`assets/iq9075_evk_quiet.png`).
 - **Montserrat**: Julieta Ulanovsky and contributors, SIL Open Font License (`assets/fonts/OFL.txt`).
