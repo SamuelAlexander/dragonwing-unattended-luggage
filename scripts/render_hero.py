@@ -349,9 +349,14 @@ class Hero:
         self.chrome(canvas, i, rect, st, T, alpha)
 
     def chrome(self, canvas, i, rect, st, T, alpha):
-        """The camera tag: an ink plate, top left. No state frame round the tile: the alert is
-        the red box and chip inside it (brand v4: no red frames on tiles)."""
+        """The state frame round the tile and the camera tag (an ink plate, top left). A tile
+        whose alert has gone to the desk gets a red frame, one with the owner away an amber
+        one, so the eye finds the alerts first on the wall (Sam kept the v1 red frames,
+        2026-12-15). Steady, no pulse; centred on the tile's edge, half in the gutter."""
         x, y, w, h = rect
+        t, col = {"alert": (self.px(6), ALERT), "unattended": (self.px(4), WARN)}.get(st[0], (0, None))
+        if t:
+            self.rect(canvas, x - t // 2, y - t // 2, x + w + t // 2 - 1, y + h + t // 2 - 1, mix(BG, col, alpha), t)
         tile = self.tiles[i]
         size, pad = max(13, self.px(self.tag_size)), self.px(8)
         cap = self.bold.cap(size)
@@ -560,9 +565,14 @@ class Hero:
                 self.card(area, yl, card_h, d, T, slot)
 
     def card(self, area, yl, card_h, d, T, slot):
+        """One alert on the desk: a solid red card (ALERT_FILL, a 2 px ALERT frame) with the
+        snapshot, "Unattended bag" and camera and time in bone. Every card stays solid, the
+        newest on top (Sam: the alerts reported to the desk stay red, 2026-12-15)."""
         w = area.shape[1]
         saved = area[yl:yl + card_h].copy()
-        self.rect(area, 0, yl, w - 1, yl + card_h - 1, mix(TK.PETROL_LIT, PANEL, min(1.0, slot)))
+        self.rect(area, 0, yl, w - 1, yl + card_h - 1, ALERT_FILL)
+        fr = max(1, self.px(2))                                    # the frame, inside the card's rows
+        self.rect(area, fr // 2, yl + fr // 2, w - 1 - fr // 2, yl + card_h - 1 - fr // 2, ALERT, fr)
         tx, ty, tw, th = self.thumb(card_h)
         if d["crop"] is not None:
             self.photo(area, d["crop"], tx, yl + ty, tw, th, d.get("box"))
@@ -573,9 +583,9 @@ class Hero:
         gap = self.px(12)
         x = tx + tw + self.px(16)
         base1 = yl + (card_h - capb - gap - caps) // 2 + capb
-        self.bold.put(area, "Unattended bag", x, base1, big, ALERT)
+        self.bold.put(area, "Unattended bag", x, base1, big, TEXT)
         self.semi.put(area, f"{tile.cfg['cam']} {tile.cfg['name']}  ·  {clock(d['t'])}", x,
-                      base1 + gap + caps, small, TEXT_2)
+                      base1 + gap + caps, small, TEXT)
         # unroll from the snapshot to the right as the card arrives
         f = ease_out((T - d["go"] - FLY) / WIPE)
         cut = int(tx + tw + self.px(4) + (w - tx - tw) * f)
@@ -981,7 +991,9 @@ class Hero:
         """An alert as the desk keeps it: the snapshot, then what and where."""
         x1, y1, x2, y2 = rect
         sz = self.fl["sz"]
-        self.rect(img, x1, y1, x2 - 1, y2 - 1, mix(TK.PETROL_LIT, TK.TEAL, flash))
+        self.rect(img, x1, y1, x2 - 1, y2 - 1, ALERT_FILL)                  # solid red, as on the wall's desk
+        fr = max(1, self.px(2))
+        self.rect(img, x1 + fr // 2, y1 + fr // 2, x2 - 1 - fr // 2, y2 - 1 - fr // 2, mix(ALERT, TEXT, 0.6 * flash), fr)
         tp = self.px(8)
         tw = x2 - x1 - 2 * tp
         th = tw * 3 // 4
@@ -993,9 +1005,9 @@ class Hero:
         avail = x2 - self.px(10) - tx
         base = y1 + tp + th + self.px(10) + self.bold.cap(sz["card1"])
         self.bold.put(img, "Unattended bag", tx, base,
-                      self.fit(self.bold, "Unattended bag", sz["card1"], avail), ALERT)
+                      self.fit(self.bold, "Unattended bag", sz["card1"], avail), TEXT)
         self.semi.put(img, line2, tx, base + self.px(9) + self.semi.cap(sz["card2"]),
-                      self.fit(self.semi, line2, sz["card2"], avail), TEXT_2)
+                      self.fit(self.semi, line2, sz["card2"], avail), TEXT)
 
     def screen(self, img, states, flash):
         F = self.fl
