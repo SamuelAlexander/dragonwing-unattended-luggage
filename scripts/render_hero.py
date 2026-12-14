@@ -13,14 +13,18 @@
               in two lanes: the video on one side, beside Qualcomm's product photo of the
               IQ-9075 EVK, and the AI path on the other. Each element is shown by name,
               what it does in plain words, and the hardware it runs on; our Python is the
-              grey card. A frame then runs through it, twice. (The README's diagram,
-              images/how-it-works.png, is an earlier, denser version of this frame.)
+              card with its name in copper. A frame then runs through it, twice. (The
+              README's diagram, images/how-it-works.png, is the still version of this frame:
+              images/src/how-it-works.html.)
 
 An illustration, made offline like render_wall.py: every tile plays an ABODA clip with
 the board's recorded tracker output replayed through the real logic (luggage.py) from
 the start of the clip. Curation only removes distracting detections (bags outside the
 staged scenes, people cut off by the frame edge) and holds a left bag's box steady;
 nothing is added.
+
+Brand v4: needs fonttools and the studio brand (STUDIO, default ~/Projects/studio); FFMPEG
+from the environment encodes (x264, CRF 14, 4 threads).
 
     python3 render_hero.py --size 1440x1080 --out hero_4x3.mp4
     python3 render_hero.py --size 1080x1350 --out hero_4x5.mp4     # portrait, 4:5
@@ -32,6 +36,7 @@ from __future__ import annotations
 import argparse
 import math
 import os
+import subprocess
 import sys
 
 import cv2
@@ -39,7 +44,29 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hud as H  # noqa: E402
-from render_wall import BG, EVENT_STYLE, Tile, bgr  # noqa: E402
+from render_wall import Tile, bgr  # noqa: E402
+
+# Brand v4 (studio brand/, found through STUDIO): petrol panels, bone type, copper on what the
+# frame is about, and on footage the brand's overlay (fine.draw_luggage). Red, amber and green
+# mean the app's states only: alert raised to the desk, owner away (timer running), all clear.
+STUDIO = os.environ.get("STUDIO", os.path.expanduser("~/Projects/studio"))
+sys.path.insert(0, os.path.join(STUDIO, "brand"))
+import fine as FN  # noqa: E402
+import tokens as TK  # noqa: E402
+from PIL import Image  # noqa: E402
+
+BG = TK.INK                          # the frame behind the wall (a hero has no ground)
+PANEL = TK.PETROL                    # dashboard panels, the diagram's boxes
+TEXT, TEXT_2, LINE = TK.TEXT, TK.TEXT_2, TK.LINE
+ALERT, ALERT_FILL, WARN, OK = TK.ALERT, TK.ALERT_FILL, TK.WARN, TK.OK
+COPPER = TK.ACCENT                   # the title's key word and the reader's code, nothing else
+EVENT_STYLE = {                      # event -> (text, colour): states in their colour, the rest calm
+    "bag_set_down": ("Bag set down", TEXT_2),
+    "owner_away": ("Owner away", WARN),
+    "alert": ("Unattended bag", ALERT),
+    "cleared": ("Owner back", OK),
+    "owner_back": ("Owner back", OK),
+}
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -77,6 +104,7 @@ F_LINKS = (1.75, 2.25)               # arrows in and out
 CHASES = (2.45, 5.6)                 # a frame runs through the pipeline (start times)
 STEP = 0.3                           # one hop of a run
 TITLE = "No bag left behind"
+TITLE_KEY = "behind"                 # in copper
 # The pipeline as drawn: element, what it does, where it runs (None: no chip), and when a
 # run lights it (hops after the run starts). Two lanes: the video on the left (decoder,
 # composer, encoder), the AI path on the right. The decoder feeds both (a tee); our
@@ -103,14 +131,13 @@ LINKS = [("dec", "conv"), ("conv", "tfl"), ("tfl", "post"), ("post", "trk"), ("t
 H_RAIL = (1.6, 6.9)
 H_DESK = (7.2, 8.2)
 H_SCREEN = (8.3, 9.3)
-CARD_FILL = (30, 34, 43)             # an IMSDK element
-GLOW_FILL = (34, 50, 104)            # ...while a frame passes
-OURS_FILL = (46, 47, 52)             # our Python
-OURS_GLOW = (76, 77, 86)
-OURS_LINE = (150, 154, 162)
-CHIP_FILL = (56, 62, 76)
-ARROW = (104, 111, 124)
-BOARD_PHOTO = os.path.join(ROOT, "assets", "iq9075_evk.png")   # Qualcomm product photo
+CARD_FILL = TK.PETROL_LIT            # an IMSDK element
+GLOW_FILL = TK.TEAL                  # ...while a frame passes
+OURS_FILL = TK.PETROL_LIT            # our Python: its name in copper, a copper rule as long as the name
+OURS_GLOW = TK.TEAL
+CHIP_FILL = TK.LINE                  # where it runs
+ARROW = TK.HAZE                      # connectors
+BOARD_PHOTO = os.path.join(ROOT, "assets", "iq9075_evk_quiet.png")   # Qualcomm product photo, its violet taken down (brand v4)
 
 # Hero windows: clip time = start + T. The corridor (STAR) leads the story; Room B
 # alerts at T = 13.5, Room A at 15.9, the corridor at 18.3. Room A is a closer crop of
@@ -168,6 +195,7 @@ class Hero:
         self.tiles = [Tile(c, aboda, logs) for c in TILES]
         self.bold = H._Text(os.path.join(H.FONT_DIR, "Montserrat-Bold.ttf"))
         self.semi = H._Text(os.path.join(H.FONT_DIR, "Montserrat-SemiBold.ttf"))
+        self.xbold = H._Text(os.path.join(H.FONT_DIR, "Montserrat-ExtraBold.ttf"))   # captions, the title
         self.huds = {}
         self.clean = {}                  # tile -> (image without overlay, rect, y0, h43)
         self.desk = []                   # alerts sent to the desk, oldest first
@@ -195,7 +223,7 @@ class Hero:
             self.rects = [(g + c * (tw + g), top + r * (th + g), tw, th)
                           for r in range(2) for c in range(3)]
             self.dash = (g, top + 2 * (th + g), W - g, Hh - g)
-            self.hud_u = (0.85, 1.0)                               # overlay scale: tile, full
+            self.hud_u = (0.62, 1.0)                               # overlay stroke scale (fine.py): tile, full
             self.tag_size, self.cap_size = 19, 40
         else:                                                      # 4:5 portrait
             self.cap_h = self.px(100)
@@ -208,18 +236,24 @@ class Hero:
             self.rects = [(g + c * (tw + g), top + r * (th + g), tw, th)
                           for r in range(3) for c in range(2)]
             self.dash = (g, top + 3 * th + 3 * g, W - g, Hh - g)
-            self.hud_u = (1.0, 1.15)
+            self.hud_u = (0.75, 1.1)
             self.tag_size, self.cap_size = 24, 46
 
-    def hud_for(self, w, h, u, keep):
-        key = (w, h, u)
-        hd = self.huds.get(key)
-        if hd is None:
-            hd = H.Hud(w, h, osd=False)
-            hd.u = u                     # bigger labels than the live overlay: tiles are small
-            if keep:                     # zoom frames: a fresh one each, not cached
-                self.huds[key] = hd
-        return hd
+    @staticmethod
+    def norm(sc):
+        """The app's scene with its boxes as [x, y, w, h] lists, as fine.draw_luggage reads them."""
+        bx = lambda b: [b.x, b.y, b.w, b.h]                         # noqa: E731
+        return {"people": [dict(p, box=bx(p["box"])) for p in sc["people"]],
+                "bags": [dict(b, box=bx(b["box"])) for b in sc["bags"]],
+                "links": [dict(l, owner_box=bx(l["owner_box"]), bag_box=bx(l["bag_box"])) for l in sc["links"]]}
+
+    def overlay(self, clean, sc, s, chips=True):
+        """The app's scene on a clean BGR frame, in the brand's overlay: bone ticks for people,
+        azure for an owner and their bag, amber while the owner is away, the red box and the
+        solid red chip once the alert has gone to the desk. s: stroke and label scale."""
+        img = Image.fromarray(np.ascontiguousarray(clean[:, :, ::-1]))
+        out = FN.draw_luggage(img, self.norm(sc), s=s * self.u, chips=chips)
+        return np.ascontiguousarray(np.asarray(out)[:, :, ::-1])
 
     def tidy(self, i, sc):
         """Curation for display. People the frame edge cuts to a sliver are dropped (they
@@ -262,11 +296,11 @@ class Hero:
         self.paste(img, cv2.resize(crop, (w, h), interpolation=cv2.INTER_AREA), x, y)
         if box is not None:
             u1, v1, u2, v2 = box
-            self.rect(img, x + u1 * w, y + v1 * h, x + u2 * w, y + v2 * h, H.RED,
+            self.rect(img, x + u1 * w, y + v1 * h, x + u2 * w, y + v2 * h, ALERT,
                       max(1, self.px(3 if w > self.px(200) else 2)))
         b = max(1, self.px(2))
-        self.rect(img, x - b - 1, y - b - 1, x + w + b, y + h + b, H.INK, 1)
-        self.rect(img, x - b, y - b, x + w + b - 1, y + h + b - 1, H.WHITE, b)
+        self.rect(img, x - b - 1, y - b - 1, x + w + b, y + h + b, BG, 1)
+        self.rect(img, x - b, y - b, x + w + b - 1, y + h + b - 1, TK.HAZE, b)
 
     # ------------------------------------------------------------- one frame
     def render(self, k):
@@ -307,7 +341,7 @@ class Hero:
         h43 = max(h, w * 3 // 4)                 # draw 4:3, then crop rows to the rect
         y0 = (h43 - h) // 2
         clean = cv2.resize(tile.crop_image(), (w, h43), interpolation=cv2.INTER_AREA)
-        img = H.blend(clean, self.hud_for(w, h43, u, keep).render(sc))[y0:y0 + h]
+        img = self.overlay(clean, sc, u)[y0:y0 + h]
         self.clean[i] = (clean[y0:y0 + h], rect, y0, h43)
         if alpha < 1:
             img = cv2.addWeighted(img, alpha, np.full_like(img, bgr(BG)), 1 - alpha, 0)
@@ -315,28 +349,19 @@ class Hero:
         self.chrome(canvas, i, rect, st, T, alpha)
 
     def chrome(self, canvas, i, rect, st, T, alpha):
-        """State border (pulsing red alert, amber owner away) and the camera tag."""
+        """The camera tag: an ink plate, top left. No state frame round the tile: the alert is
+        the red box and chip inside it (brand v4: no red frames on tiles)."""
         x, y, w, h = rect
-        state = st[0]
-        t = 0
-        if state == "alert":
-            pulse = 0.5 + 0.5 * math.cos(T * 2 * math.pi)
-            t, col = self.px(6), mix(BG, H.RED, alpha * (0.45 + 0.55 * pulse))
-        elif state == "unattended":
-            t, col = self.px(4), mix(BG, H.AMBER, alpha)
-        if t:
-            self.rect(canvas, x - t // 2, y - t // 2, x + w + t // 2 - 1, y + h + t // 2 - 1, col, t)
         tile = self.tiles[i]
         size, pad = max(13, self.px(self.tag_size)), self.px(8)
         cap = self.bold.cap(size)
         w1 = self.bold.width(tile.cfg["cam"], size)
         w2 = self.semi.width(tile.cfg["name"], size)
         x0, y0 = x + self.px(8), y + self.px(8)
-        self.rect(canvas, x0, y0, x0 + pad + w1 + self.px(8) + w2 + pad, y0 + cap + 2 * pad,
-                  mix(BG, H.PANEL, alpha))
-        self.bold.put(canvas, tile.cfg["cam"], x0 + pad, y0 + pad + cap, size, mix(BG, H.TEXT, alpha))
+        self.rect(canvas, x0, y0, x0 + pad + w1 + self.px(8) + w2 + pad, y0 + cap + 2 * pad, BG)
+        self.bold.put(canvas, tile.cfg["cam"], x0 + pad, y0 + pad + cap, size, mix(BG, TEXT, alpha))
         self.semi.put(canvas, tile.cfg["name"], x0 + pad + w1 + self.px(8), y0 + pad + cap, size,
-                      mix(BG, H.GREY, alpha))
+                      mix(BG, TEXT_2, alpha))
 
     # ------------------------------------------------------------- alerts to the desk
     def track_alerts(self, states, T):
@@ -450,14 +475,14 @@ class Hero:
         size = max(13, self.px(21))
         cap = self.bold.cap(size)
         pad = self.px(16)
-        self.bold.put(img, title, x1 + pad, y1 + pad + cap, size, H.TEXT)
+        self.bold.put(img, title, x1 + pad, y1 + pad + cap, size, TEXT)
         if right:
-            self.semi.put(img, right, x2 - pad - self.semi.width(right, size), y1 + pad + cap, size, H.GREY)
+            self.semi.put(img, right, x2 - pad - self.semi.width(right, size), y1 + pad + cap, size, TEXT_2)
         return y1 + 2 * pad + cap
 
     def cameras_panel(self, img, panel, states, T):
         x1, y1, x2, y2 = panel
-        self.rect(img, x1, y1, x2, y2, H.PANEL)
+        self.rect(img, x1, y1, x2, y2, PANEL)
         y = self.header(img, panel, "Cameras", clock(T))
         pad = self.px(16)
         row = (y2 - self.px(6) - y) / len(self.tiles)
@@ -466,12 +491,12 @@ class Hero:
         sq = self.px(11)
         for i, tile in enumerate(self.tiles):
             state, secs, _ = states[i][0]
-            col, text = {"alert": (H.RED, f"Unattended {H._mss(secs)}"),
-                         "unattended": (H.AMBER, f"Owner away {H._mss(secs)}"),
-                         "clear": (H.GREEN, "All clear")}[state]
+            col, text = {"alert": (ALERT, f"Unattended {H._mss(secs)}"),
+                         "unattended": (WARN, f"Owner away {H._mss(secs)}"),
+                         "clear": (OK, "All clear")}[state]
             base = int(y + i * row + row / 2 + cap / 2)
             self.rect(img, x1 + pad, base - cap // 2 - sq // 2, x1 + pad + sq, base - cap // 2 + sq // 2, col)
-            self.bold.put(img, tile.cfg["cam"], x1 + pad + sq + self.px(10), base, size, H.TEXT)
+            self.bold.put(img, tile.cfg["cam"], x1 + pad + sq + self.px(10), base, size, TEXT)
             self.bold.put(img, text, x2 - pad - self.bold.width(text, size), base, size, col)
 
     def visible_events(self, T):
@@ -492,7 +517,7 @@ class Hero:
 
     def events_panel(self, img, panel, T):
         x1, y1, x2, y2 = panel
-        self.rect(img, x1, y1, x2, y2, H.PANEL)
+        self.rect(img, x1, y1, x2, y2, PANEL)
         y = self.header(img, panel, "Events")
         pad = self.px(16)
         size = max(13, self.px(20))
@@ -504,10 +529,10 @@ class Hero:
             base = int(y + j * row + row / 2 + cap / 2)
             self.rect(img, x1 + pad, base - cap - self.px(2), x1 + pad + self.px(5), base + self.px(3), col)
             xx = x1 + pad + self.px(15)
-            self.semi.put(img, clock(t), xx, base, size, H.GREY)
+            self.semi.put(img, clock(t), xx, base, size, TEXT_2)
             xx += self.semi.width("00:00:00", size) + self.px(12)
             cam = self.tiles[i].cfg["cam"]
-            self.bold.put(img, cam, xx, base, size, H.TEXT)
+            self.bold.put(img, cam, xx, base, size, TEXT)
             xx += self.bold.width(cam, size) + self.px(10)
             self.semi.put(img, text, xx, base, size, col)
 
@@ -515,7 +540,7 @@ class Hero:
         """The security desk: each alert arrives as a card with its snapshot."""
         panel = self.desk_rect()
         x1, y1, x2, y2 = panel
-        self.rect(img, x1, y1, x2, y2, H.PANEL)
+        self.rect(img, x1, y1, x2, y2, PANEL)
         self.header(img, panel, "Security desk", clock(T) if self.portrait else None)
         cx1, top, cx2, bottom, card_h, gap = self.card_geom()
         landed = [d for d in self.desk if T >= d["go"] + FLY]
@@ -523,7 +548,7 @@ class Hero:
             size = max(18, self.px(40))
             cap = self.bold.cap(size)
             base = (top + bottom) // 2 + cap // 2 if self.portrait else top + self.px(14) + cap
-            self.bold.put(img, "No alerts", cx1, base, size, H.GREY)
+            self.bold.put(img, "No alerts", cx1, base, size, TEXT_2)
             return
         area = img[top:bottom, cx1:cx2]          # a view: cards below the panel are clipped
         for k, d in enumerate(self.desk):
@@ -537,7 +562,7 @@ class Hero:
     def card(self, area, yl, card_h, d, T, slot):
         w = area.shape[1]
         saved = area[yl:yl + card_h].copy()
-        self.rect(area, 0, yl, w - 1, yl + card_h - 1, mix(H.RED_FILL, (96, 22, 28), min(1.0, slot)))
+        self.rect(area, 0, yl, w - 1, yl + card_h - 1, mix(TK.PETROL_LIT, PANEL, min(1.0, slot)))
         tx, ty, tw, th = self.thumb(card_h)
         if d["crop"] is not None:
             self.photo(area, d["crop"], tx, yl + ty, tw, th, d.get("box"))
@@ -548,9 +573,9 @@ class Hero:
         gap = self.px(12)
         x = tx + tw + self.px(16)
         base1 = yl + (card_h - capb - gap - caps) // 2 + capb
-        self.bold.put(area, "Unattended bag", x, base1, big, H.WHITE)
+        self.bold.put(area, "Unattended bag", x, base1, big, ALERT)
         self.semi.put(area, f"{tile.cfg['cam']} {tile.cfg['name']}  ·  {clock(d['t'])}", x,
-                      base1 + gap + caps, small, H.WHITE)
+                      base1 + gap + caps, small, TEXT_2)
         # unroll from the snapshot to the right as the card arrives
         f = ease_out((T - d["go"] - FLY) / WIPE)
         cut = int(tx + tw + self.px(4) + (w - tx - tw) * f)
@@ -571,7 +596,7 @@ class Hero:
         """The newest alert at full size: a closer snapshot, how long the owner has been
         gone, camera and time."""
         _, _, w, h = self.hero_rect()
-        img = np.full((h, w, 3), bgr(H.RED_FILL), np.uint8)
+        img = np.full((h, w, 3), bgr(TK.PETROL_LIT), np.uint8)
         pad = self.px(22)
         ph = h - 2 * pad
         pw = ph * 4 // 3
@@ -589,14 +614,18 @@ class Hero:
                  f"{tile.cfg['cam']} {tile.cfg['name']}  ·  {clock(d['t'])}"]
         tx = pad + pw + self.px(34)
         avail = w - tx - pad
-        big = self.fit(self.bold, lines[0], max(20, self.px(56)), avail)
+        cpx, cpy, fr = self.px(16), self.px(14), max(1, self.px(2))     # the one solid alert chip
+        big = self.fit(self.bold, lines[0], max(20, self.px(52)), avail - 2 * cpx)
         mid = min(self.fit(self.semi, t, max(14, self.px(30)), avail) for t in lines[1:])
         capb, capm = self.bold.cap(big), self.semi.cap(mid)
-        g1, g2 = self.px(28), self.px(18)
-        y = (h - (capb + g1 + capm + g2 + capm)) // 2
-        self.bold.put(img, lines[0], tx, y + capb, big, H.WHITE)
-        self.semi.put(img, lines[1], tx, y + capb + g1 + capm, mid, H.WHITE)
-        self.semi.put(img, lines[2], tx, y + capb + g1 + 2 * capm + g2, mid, H.WHITE)
+        g1, g2 = self.px(28) + cpy, self.px(18)
+        y = (h - (capb + cpy + g1 + capm + g2 + capm)) // 2 + cpy
+        cw = self.bold.width(lines[0], big) + 2 * cpx
+        self.rect(img, tx, y - cpy, tx + cw, y + capb + cpy, ALERT_FILL)
+        self.rect(img, tx, y - cpy, tx + cw, y + capb + cpy, ALERT, fr)
+        self.bold.put(img, lines[0], tx + cpx, y + capb, big, TEXT)
+        self.semi.put(img, lines[1], tx, y + capb + g1 + capm, mid, TEXT)
+        self.semi.put(img, lines[2], tx, y + capb + g1 + 2 * capm + g2, mid, TEXT_2)
         return img
 
     def outro(self, canvas, states, T):
@@ -622,22 +651,22 @@ class Hero:
     def status_card_draw(self, canvas, state_scene, alpha):
         x1, y1, x2, y2 = self.status_card
         (state, secs, _), sc = state_scene
-        self.rect(canvas, x1, y1, x2, y2, mix(BG, H.PANEL, alpha))
+        self.rect(canvas, x1, y1, x2, y2, mix(BG, PANEL, alpha))
         if state == "alert":
-            text, col = f"Unattended {H._mss(secs)}", H.RED
+            text, col = f"Unattended {H._mss(secs)}", ALERT
         elif state == "unattended":
-            text, col = f"Owner away {H._mss(secs)}", H.AMBER
+            text, col = f"Owner away {H._mss(secs)}", WARN
         elif any(b["state"] == "attended" for b in sc["bags"]):
-            text, col = "Bag with its owner", H.BLUE_LINE
+            text, col = "Bag with its owner", TEXT
         else:
-            text, col = "All clear", H.GREEN
+            text, col = "All clear", OK
         small, big = max(13, self.px(28)), max(20, self.px(80))
         caps, capb = self.semi.cap(small), self.bold.cap(big)
         seg_h, g1, g2 = self.px(16), self.px(40), self.px(48)
         block = caps + g1 + capb + g2 + seg_h
         y = y1 + (y2 - y1 - block) // 2
         cx = (x1 + x2) / 2
-        self.text_center(canvas, self.semi, "CAM 05  Corridor", cx, y + caps, small, mix(BG, H.GREY, alpha))
+        self.text_center(canvas, self.semi, "CAM 05  Corridor", cx, y + caps, small, mix(BG, TEXT_2, alpha))
         base = y + caps + g1 + capb
         self.text_center(canvas, self.bold, text, cx, base, big, mix(BG, col, alpha))
         # the alert timer: ten segments, one per second the owner is away
@@ -645,19 +674,26 @@ class Hero:
         bw = (x2 - x1 - 2 * m - (n - 1) * gap) / n
         by = base + g2
         filled = n if state == "alert" else int(min(n, secs)) if state == "unattended" else 0
-        on = H.RED if state == "alert" else H.AMBER
+        on = ALERT if state == "alert" else WARN
         for j in range(n):
             sx = x1 + m + j * (bw + gap)
-            self.rect(canvas, sx, by, sx + bw, by + seg_h, mix(BG, on if j < filled else H.LINE, alpha))
+            self.rect(canvas, sx, by, sx + bw, by + seg_h, mix(BG, on if j < filled else LINE, alpha))
+
+    def title(self, img, base, size):
+        """The finale's title, centred, its key word in copper."""
+        head = TITLE[:TITLE.index(TITLE_KEY)]
+        x = self.W / 2 - self.xbold.width(TITLE, size) / 2
+        self.xbold.put(img, head, x, base, size, TEXT)
+        self.xbold.put(img, TITLE_KEY, x + self.xbold.width(head, size), base, size, COPPER)
 
     # ------------------------------------------------------------- captions
     def caption(self, canvas, T):
         for t0, t1, text in CAPTIONS:
             if t0 <= T <= t1:
                 a = min(ease((T - t0) / 0.3) if t0 > 0 else 1.0, ease((t1 - T) / 0.3))
-                size = max(18, self.px(self.cap_size))
-                base = (self.cap_h + self.bold.cap(size)) // 2
-                self.text_center(canvas, self.bold, text, self.W / 2, base, size, mix(BG, H.TEXT, a))
+                size = self.fit(self.xbold, text, max(18, self.px(self.cap_size)), self.W - 2 * self.px(40))
+                base = (self.cap_h + self.xbold.cap(size)) // 2
+                self.text_center(canvas, self.xbold, text, self.W / 2, base, size, mix(BG, TEXT, a))
 
     # ------------------------------------------------------------- finale: how it works
     def fin_layout(self):
@@ -878,20 +914,20 @@ class Hero:
         return None
 
     # parts ---------------------------------------------------------------------
-    def node_box(self, img, rect, title, border=H.LINE, bw=None):
+    def node_box(self, img, rect, title, border=LINE, bw=None):
         x1, y1, x2, y2 = rect
-        self.rect(img, x1, y1, x2, y2, H.PANEL)
+        self.rect(img, x1, y1, x2, y2, PANEL)
         self.rect(img, x1, y1, x2, y2, border, bw or max(1, self.px(2)))
         s = self.fl["sz"]["head"]
-        self.bold.put(img, title, x1 + self.px(14), y1 + self.px(14) + self.bold.cap(s), s, H.TEXT)
+        self.bold.put(img, title, x1 + self.px(14), y1 + self.px(14) + self.bold.cap(s), s, TEXT)
 
     def board(self, img):
         """The board's box, and beside the video's path: Qualcomm's photo of the board,
         its name, and the SDK the pipeline is built from."""
         x1, y1, x2, y2 = self.fl["board"]
         sz = self.fl["sz"]
-        self.rect(img, x1, y1, x2, y2, H.PANEL)
-        self.rect(img, x1, y1, x2, y2, H.LINE, max(1, self.px(2)))
+        self.rect(img, x1, y1, x2, y2, PANEL)
+        self.rect(img, x1, y1, x2, y2, LINE, max(1, self.px(2)))
         ix1, iy1, ix2, iy2 = self.fl["ident"]
         ph, pw = self.board_small.shape[:2]
         b1 = self.fit(self.bold, "Dragonwing IQ-9075", sz["board1"], ix2 - ix1)
@@ -901,8 +937,8 @@ class Hero:
         cx = (ix1 + ix2) // 2
         self.paste_rgba(img, self.board_small, cx - pw // 2, top)
         base = top + ph + g0 + c1
-        self.text_center(img, self.bold, "Dragonwing IQ-9075", cx, base, b1, H.TEXT)
-        self.text_center(img, self.semi, "Qualcomm IMSDK", cx, base + g1 + c2, b2, H.BLUE_LINE)
+        self.text_center(img, self.bold, "Dragonwing IQ-9075", cx, base, b1, TEXT)
+        self.text_center(img, self.semi, "Qualcomm IMSDK", cx, base + g1 + c2, b2, TEXT_2)
 
     def chip(self, img, unit, x2, cy, glow):
         """Where a step runs (CODEC, GPU, NPU, CPU), right-aligned at x2; blue while lit."""
@@ -910,39 +946,42 @@ class Hero:
         capc, cpx, cpy = self.bold.cap(cs), self.px(8), self.px(6)
         cw, ch = self.bold.width(unit, cs) + 2 * cpx, capc + 2 * cpy
         cy1 = cy - ch // 2
-        self.rect(img, x2 - cw, cy1, x2, cy1 + ch, mix(CHIP_FILL, H.BLUE, glow))
-        self.bold.put(img, unit, x2 - cw + cpx, cy1 + cpy + capc, cs, mix(H.TEXT, H.WHITE, glow))
+        self.rect(img, x2 - cw, cy1, x2, cy1 + ch, mix(CHIP_FILL, GLOW_FILL, glow))
+        self.bold.put(img, unit, x2 - cw + cpx, cy1 + cpy + capc, cs, TEXT)
         return cw
 
     def element(self, img, k, glow):
         """One element: its name and where it runs, then what it does. The IMSDK elements
-        are plain blue-grey cards; our Python is grey with an outline."""
+        are plain petrol cards; our Python's name is copper, with a copper rule as long as the
+        name along the card's top edge (brand v4: the reader's code)."""
         x1, y1, x2, y2 = self.fl["cards"][k]
         sz = self.fl["sz"]
         name, what, unit, _ = CARDS[k]
         bw = max(1, self.px(2))
         if k == "py":
             self.rect(img, x1, y1, x2, y2, mix(OURS_FILL, OURS_GLOW, glow))
-            self.rect(img, x1, y1, x2, y2, mix(OURS_LINE, H.TEXT, glow), bw)
         else:
             self.rect(img, x1, y1, x2, y2, mix(CARD_FILL, GLOW_FILL, glow))
-            if glow > 0:
-                self.rect(img, x1, y1, x2, y2, mix(CARD_FILL, H.BLUE_LINE, glow), bw)
+        if glow > 0:
+            self.rect(img, x1, y1, x2, y2, mix(CARD_FILL, TEXT, glow), bw)
         ip = self.px(18)
         ns, ws = sz["name"], sz["what"]
         capn, capw, g = self.bold.cap(ns), self.semi.cap(ws), self.px(12)
         base = (y1 + y2) // 2 - (capn + g + capw) // 2 + capn
         cw = self.chip(img, unit, x2 - ip, base - capn // 2, glow) + self.px(12) if unit else 0
         tx = x1 + ip
-        self.bold.put(img, name, tx, base, self.fit(self.bold, name, ns, x2 - ip - cw - tx), H.TEXT)
+        fs = self.fit(self.bold, name, ns, x2 - ip - cw - tx)
+        self.bold.put(img, name, tx, base, fs, COPPER if k == "py" else TEXT)
+        if k == "py":
+            self.rect(img, tx, y1, tx + self.bold.width(name, fs), y1 + max(2, self.px(3)) - 1, COPPER)
         self.semi.put(img, what, tx, base + g + capw, self.fit(self.semi, what, ws, x2 - ip - tx),
-                      mix(H.GREY, H.TEXT, 0.6 * glow))
+                      mix(TEXT_2, TEXT, 0.6 * glow))
 
     def mini_card(self, img, rect, d, flash=0.0):
         """An alert as the desk keeps it: the snapshot, then what and where."""
         x1, y1, x2, y2 = rect
         sz = self.fl["sz"]
-        self.rect(img, x1, y1, x2 - 1, y2 - 1, mix(H.RED_FILL, (226, 64, 70), flash))
+        self.rect(img, x1, y1, x2 - 1, y2 - 1, mix(TK.PETROL_LIT, TK.TEAL, flash))
         tp = self.px(8)
         tw = x2 - x1 - 2 * tp
         th = tw * 3 // 4
@@ -954,18 +993,17 @@ class Hero:
         avail = x2 - self.px(10) - tx
         base = y1 + tp + th + self.px(10) + self.bold.cap(sz["card1"])
         self.bold.put(img, "Unattended bag", tx, base,
-                      self.fit(self.bold, "Unattended bag", sz["card1"], avail), H.WHITE)
+                      self.fit(self.bold, "Unattended bag", sz["card1"], avail), ALERT)
         self.semi.put(img, line2, tx, base + self.px(9) + self.semi.cap(sz["card2"]),
-                      self.fit(self.semi, line2, sz["card2"], avail), H.WHITE)
+                      self.fit(self.semi, line2, sz["card2"], avail), TEXT_2)
 
     def screen(self, img, states, flash):
         F = self.fl
-        self.node_box(img, F["screen"], "Screen or MP4", mix(H.LINE, H.BLUE_LINE, flash))
+        self.node_box(img, F["screen"], "Screen or MP4", mix(LINE, TEXT, flash))
         vx, vy, vw, vh = F["video"]
         tile = self.tiles[STAR]
         clean = cv2.resize(tile.crop_image(), (vw, vh), interpolation=cv2.INTER_AREA)
-        hud = self.hud_for(vw, vh, round(vw / 380, 2), True)
-        img[vy:vy + vh, vx:vx + vw] = H.blend(clean, hud.render(states[STAR][1]))
+        img[vy:vy + vh, vx:vx + vw] = self.overlay(clean, states[STAR][1], round(vw / 640, 2))
 
     def finale(self, canvas, states, T):
         """The wall shrinks into a "Cameras" box, the alert card into the "Security desk",
@@ -985,16 +1023,16 @@ class Hero:
 
         # the title
         base, size = F["title"]
-        tw = self.bold.width(TITLE, size)
+        tw = self.xbold.width(TITLE, size)
         self.faded(canvas, (self.W / 2 - tw / 2 - 4, base - self.bold.cap(size) - 20, self.W / 2 + tw / 2 + 4,
                             base + self.px(20)), ease((t - F_TITLE[0]) / (F_TITLE[1] - F_TITLE[0])),
-                   lambda img: self.text_center(img, self.bold, TITLE, self.W / 2, base, size, H.TEXT))
+                   lambda img: self.title(img, base, size))
 
         # boxes: cameras, desk, the board
         self.faded(canvas, F["cams"], nodes_a, lambda img: self.node_box(img, F["cams"], "Cameras"))
         desk_glow = self.glow(T, hop(H_DESK[1]), hold=0.15)
         self.faded(canvas, F["desk"], nodes_a,
-                   lambda img: self.node_box(img, F["desk"], "Security desk", mix(H.LINE, H.RED, desk_glow),
+                   lambda img: self.node_box(img, F["desk"], "Security desk", mix(LINE, ALERT, desk_glow),
                                              self.px(2 + 2 * desk_glow)))
         self.faded(canvas, F["board"], ease((t - F_BOARD[0]) / (F_BOARD[1] - F_BOARD[0])),
                    lambda img: self.board(img))
@@ -1002,11 +1040,11 @@ class Hero:
         # the video lane: from the decoder straight down to the composer
         rail_f = ease((t - F_RAIL[0]) / (F_RAIL[1] - F_RAIL[0]))
         rail_g = self.glow(T, hop(H_RAIL[0]), hold=hop(H_RAIL[1] - H_RAIL[0]))
-        self.arrow(canvas, F["rail"], rail_f, mix(ARROW, H.TEXT, rail_g), head=11)
+        self.arrow(canvas, F["rail"], rail_f, mix(ARROW, TEXT, rail_g), head=11)
         lx, ly = F["rail_label"]
         rs = F["sz"]["rail"]
         self.faded(canvas, (lx, ly - self.semi.cap(rs) - 4, lx + self.semi.width("video", rs) + 4, ly + 6), rail_f,
-                   lambda img: self.semi.put(img, "video", lx, ly, rs, mix(H.GREY, H.TEXT, rail_g)))
+                   lambda img: self.semi.put(img, "video", lx, ly, rs, mix(TEXT_2, TEXT, rail_g)))
 
         # the pipeline's cards, and the links between them
         for j, k in enumerate(ORDER):
@@ -1015,21 +1053,21 @@ class Hero:
             self.faded(canvas, C[k], a, lambda img, k=k, g=g: self.element(img, k, g))
         for a_, b_, pts in F["links"]:
             la = ease((t - F_CARD - ORDER.index(b_) * F_CARD_DT) / 0.3)
-            col = mix(ARROW, H.BLUE_LINE, self.glow(T, hop(CARDS[a_][3] + 0.6), hold=hop(0.6)))
+            col = mix(ARROW, TEXT, self.glow(T, hop(CARDS[a_][3] + 0.6), hold=hop(0.6)))
             self.arrow(canvas, pts, la, col, head=10)
         self.faded(canvas, F["screen"], links_f,
                    lambda img: self.screen(img, states, self.glow(T, hop(H_SCREEN[1]), hold=0.15)))
 
         # arrows in and out, and the data running along them
-        self.arrow(canvas, F["in"], links_f, mix(ARROW, H.TEXT, self.glow(T, 0.0, hold=STEP)))
+        self.arrow(canvas, F["in"], links_f, mix(ARROW, TEXT, self.glow(T, 0.0, hold=STEP)))
         self.arrow(canvas, F["to_desk"], links_f,
-                   mix(ARROW, H.RED, self.glow(T, hop(H_DESK[0]), hold=hop(H_DESK[1] - H_DESK[0]))))
+                   mix(ARROW, ALERT, self.glow(T, hop(H_DESK[0]), hold=hop(H_DESK[1] - H_DESK[0]))))
         self.arrow(canvas, F["to_screen"], links_f,
-                   mix(ARROW, H.TEXT, self.glow(T, hop(H_SCREEN[0]), hold=hop(H_SCREEN[1] - H_SCREEN[0]))))
-        for pts, (h0, h1), col, sc in ((F["in"], (0.0, 1.0), H.TEXT, 1.0),
-                                       (F["rail"], H_RAIL, H.TEXT, 0.8),
-                                       (F["to_desk"], H_DESK, H.RED, 1.0),
-                                       (F["to_screen"], H_SCREEN, H.TEXT, 1.0)):
+                   mix(ARROW, TEXT, self.glow(T, hop(H_SCREEN[0]), hold=hop(H_SCREEN[1] - H_SCREEN[0]))))
+        for pts, (h0, h1), col, sc in ((F["in"], (0.0, 1.0), TEXT, 1.0),
+                                       (F["rail"], H_RAIL, TEXT, 0.8),
+                                       (F["to_desk"], H_DESK, ALERT, 1.0),
+                                       (F["to_screen"], H_SCREEN, TEXT, 1.0)):
             f = self.runs(T, hop(h0), hop(h1))
             if f is not None:
                 self.dot(canvas, pts, f, col, sc)
@@ -1044,12 +1082,8 @@ class Hero:
             k = lerp(0.28, 0.92, e)
             img = cv2.addWeighted(img, k, np.full_like(img, bgr(BG)), 1 - k, 0)
             self.paste(canvas, img, x, y)
-            state = states[i][0][0]
-            if e >= 1 and state in ("alert", "unattended"):
-                col = H.RED if state == "alert" else H.AMBER
-                b = max(1, self.px(3))
-                self.rect(canvas, dx - b // 2, dy - b // 2, dx + dw + b // 2 - 1, dy + dh + b // 2 - 1,
-                          mix(BG, col, nodes_a), b)
+            if e >= 1:                   # each feed in a hairline; the alerts show on the desk, not as tile frames
+                self.rect(canvas, dx, dy, dx + dw - 1, dy + dh - 1, mix(BG, LINE, nodes_a), 1)
 
         # alert cards on the desk, newest first. The corridor's big card shrinks onto the
         # first slot, keeping its shape, and gives way to the desk's card as it lands.
@@ -1101,10 +1135,17 @@ def main():
             if not want:
                 break
         return
-    out = cv2.VideoWriter(a.out, cv2.VideoWriter_fourcc(*"avc1"), FPS, (W, Hh))
+    # x264 through ffmpeg (FFMPEG from offload, else the one on PATH), near-lossless: render_video.py
+    # encodes the published cuts from this file; 4 threads, so a render beside another stays gentle
+    enc = subprocess.Popen([os.environ.get("FFMPEG", "ffmpeg"), "-v", "error", "-y", "-f", "rawvideo",
+                            "-pix_fmt", "bgr24", "-s", f"{W}x{Hh}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
+                            "-preset", "medium", "-crf", "14", "-threads", "4", "-pix_fmt", "yuv420p", a.out],
+                           stdin=subprocess.PIPE)
     for k in range(n):
-        out.write(hero.render(k))
-    out.release()
+        enc.stdin.write(hero.render(k).tobytes())
+    enc.stdin.close()
+    if enc.wait():
+        sys.exit("ffmpeg failed")
     print(a.out, f"{n} frames")
 
 
