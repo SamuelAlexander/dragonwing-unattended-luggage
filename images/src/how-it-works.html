@@ -1,0 +1,131 @@
+<!doctype html>
+<!-- images/how-it-works.png, the README's diagram (brand v4), from the studio brand's
+     templates/diagram.html, whose example content is this app. Every photo is the app's own
+     replay at hero time 20.0 s (scripts/brand_photos.py), and the alert rows (timer and camera)
+     are written by it from the app's scenes, never by hand. Render, from the repo root:
+       python3 scripts/brand_photos.py frames && python3 scripts/brand_photos.py diagram
+       ~/Projects/studio/brand/tools/render.py media/brand.json --only ground-low-1600x1200.png
+       node ~/Projects/studio/brand/tools/shoot.mjs images/src/shots.json   (to results/brand_frames/how-it-works-raw.png)
+       ~/Projects/studio/brand/tools/render.py media/brand.json --only how-it-works.png
+     Colours are the brand's tokens (tokens.css); fonts are the repo's copy of Montserrat. -->
+<html lang="en"><head><meta charset="utf-8"><title>How it works</title>
+<style>
+  @font-face { font-family: "Montserrat"; src: url("../../assets/fonts/Montserrat-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Montserrat"; src: url("../../assets/fonts/Montserrat-ExtraBold.ttf"); font-weight: 800; }
+  :root {
+    --bg: #0D1715; --ink: #0D1715; --text: #F2F4EE; --text-2: #ACBEB9; --rule: #314A45; --haze: #6F908A;
+    --accent: #EC8A46; --alert: #F0343A;
+    --ground: url(assets/ground-low-1600x1200.png);
+    --font: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  }
+  html, body { margin: 0; background: var(--bg); }
+  .frame { position: relative; width: 1600px; height: 1200px; background: var(--bg) var(--ground) 0 0 / 1600px 1200px no-repeat; overflow: hidden; color: var(--text); font-family: var(--font); font-weight: 600; font-kerning: normal; }
+  h1 { position: absolute; left: 61px; top: 46px; margin: 0; font-weight: 800; font-size: 68px; letter-spacing: -.012em; line-height: 1.1; }
+  .lede { position: absolute; left: 64px; top: 130px; margin: 0; font-size: 26px; color: var(--text-2); }
+  .caps { text-transform: uppercase; letter-spacing: .14em; }
+
+  .head { position: absolute; top: 208px; }
+  .head h2 { margin: 0; font-weight: 600; font-size: 32px; line-height: 1.1; letter-spacing: -.005em; }
+  .head p { margin: 6px 0 0; font-size: 21px; color: var(--text-2); }
+  .photo, .alerts img { position: absolute; box-sizing: border-box; object-fit: cover; outline: 1px solid var(--rule); outline-offset: -1px; }
+
+  .inner { position: absolute; left: 0; top: 24px; width: 1600px; height: 1200px; }
+  .evk { position: absolute; left: 974px; top: 206px; height: 56px; opacity: .9; }
+  .rows { position: absolute; left: 500px; top: 296px; width: 546px; }
+  .row { position: relative; height: 88px; border-top: 2px solid var(--rule); box-sizing: border-box; }
+  .row:last-child { border-bottom: 2px solid var(--rule); height: 90px; }
+  .row .name { position: absolute; left: 0; top: 21px; font-size: 36px; line-height: 1.1; letter-spacing: -.005em; }
+  .row .el { position: absolute; left: 182px; top: 32px; font-size: 23px; color: var(--text-2); white-space: nowrap; }
+  .row .hw { position: absolute; right: 0; top: 35px; font-size: 19px; color: var(--text-2); }
+  .row.mine .cu-rule { position: absolute; left: 0; top: -2px; height: 3px; background: var(--accent); }
+  .row.mine .el { left: 232px; }
+
+  .alerts { position: absolute; left: 1112px; top: 296px; width: 424px; }
+  .alerts .a { position: relative; height: 112px; border-top: 2px solid var(--rule); box-sizing: border-box; }
+  .alerts .a:last-child { border-bottom: 2px solid var(--rule); height: 114px; }
+  .alerts img { left: 0; top: 14px; width: 110px; height: 82px; }
+  .alerts .t { position: absolute; left: 132px; top: 31px; font-weight: 800; font-size: 50px; line-height: 1; letter-spacing: -.01em; font-variant-numeric: proportional-nums lining-nums; font-feature-settings: "pnum" 1, "lnum" 1, "tnum" 0; }
+  .alerts .what { position: absolute; left: 250px; top: 29px; font-size: 22px; line-height: 1.2; }
+  .alerts .sub { position: absolute; left: 250px; top: 58px; font-size: 21px; line-height: 1.2; color: var(--text-2); white-space: nowrap; }
+
+  svg.wires { position: absolute; inset: 0; pointer-events: none; }
+  svg.wires path { fill: none; }
+  svg.wires .v { stroke: var(--haze); stroke-width: 2; }
+  svg.wires .hv { fill: var(--haze); stroke: none; }
+  svg.wires .nv { fill: var(--text-2); stroke: none; }
+  svg.wires .cu { stroke: var(--accent); stroke-width: 3; }
+  svg.wires .hcu, svg.wires .ncu { fill: var(--accent); stroke: none; }
+  .key { color: var(--accent); }
+  .row.mine .name { color: var(--accent); }
+</style>
+</head>
+<body><div class="frame"><div class="inner">
+  <h1>No bag left <span class="key">behind</span></h1>
+  <p class="lede">How the pipeline runs on the Dragonwing IQ-9075</p>
+
+  <!-- input: six real camera frames, clean (the overlay comes later), each in a hairline -->
+  <div class="head" style="left:64px"><h2>Cameras</h2><p>six 1080p streams</p></div>
+  <img class="photo" src="assets/cam1.jpg" alt="" style="left:64px; top:296px; width:160px; height:120px">
+  <img class="photo" src="assets/cam2.jpg" alt="" style="left:64px; top:430px; width:160px; height:120px">
+  <img class="photo" src="assets/cam3.jpg" alt="" style="left:64px; top:564px; width:160px; height:120px">
+  <img class="photo" src="assets/cam4.jpg" alt="" style="left:64px; top:698px; width:160px; height:120px">
+  <img class="photo" src="assets/cam5.jpg" alt="" style="left:64px; top:832px; width:160px; height:120px">
+  <img class="photo" src="assets/cam6.jpg" alt="" style="left:64px; top:966px; width:160px; height:120px">
+
+  <!-- the board: a heading and rows on hairlines, no frame round them -->
+  <img class="evk" src="assets/iq9075_evk_quiet.png" alt="">
+  <div class="head" style="left:500px"><h2>Dragonwing IQ-9075</h2><p>Qualcomm IMSDK</p></div>
+  <div class="rows">
+    <div class="row"><div class="name">Decode</div><div class="el">v4l2h264dec</div><div class="hw caps">Codec</div></div>
+    <div class="row"><div class="name">Resize</div><div class="el">qtimlvconverter</div><div class="hw caps">GPU</div></div>
+    <div class="row"><div class="name">Detect</div><div class="el">qtimltflite, YOLOX</div><div class="hw caps">NPU</div></div>
+    <div class="row"><div class="name">Parse</div><div class="el">qtimlpostprocess</div><div class="hw caps">CPU</div></div>
+    <div class="row"><div class="name">Track</div><div class="el">qtiobjtracker</div><div class="hw caps">CPU</div></div>
+    <div class="row mine"><div class="cu-rule" style="width:205px"></div><div class="name">luggage.py</div><div class="el">Your code</div><div class="hw caps">CPU</div></div>
+    <div class="row"><div class="name">Publish</div><div class="el">qtimsgpub, qtiredissink</div><div class="hw caps">CPU</div></div>
+    <div class="row"><div class="name">Overlay</div><div class="el">qtivcomposer</div><div class="hw caps">GPU</div></div>
+    <div class="row"><div class="name">Encode</div><div class="el">v4l2h264enc</div><div class="hw caps">Codec</div></div>
+  </div>
+
+  <!-- outputs: a heading and their content, no boxes round them -->
+  <div class="head" style="left:1112px"><h2>Security desk</h2><p>over MQTT and Redis</p></div>
+  <div class="alerts">
+    <!-- alerts: written by brand_photos.py diagram -->
+    <div class="a"><img src="assets/alert-cam05.jpg" alt=""><div class="t">0:11</div><div class="what">Unattended</div><div class="sub">CAM 05 Corridor</div></div>
+    <div class="a"><img src="assets/alert-cam03.jpg" alt=""><div class="t">0:14</div><div class="what">Unattended</div><div class="sub">CAM 03 Room A</div></div>
+    <div class="a"><img src="assets/alert-cam01.jpg" alt=""><div class="t">0:16</div><div class="what">Unattended</div><div class="sub">CAM 01 Room B</div></div>
+    <!-- /alerts -->
+  </div>
+  <div class="head" style="left:1112px; top:776px"><h2>Screen</h2><p>or MP4</p></div>
+  <img class="photo" src="assets/screen.jpg" alt="" style="left:1112px; top:864px; width:256px; height:192px">
+
+  <!-- tracks. Row centres: 340 428 516 604 692 780 868 956 1044 -->
+  <svg class="wires" viewBox="0 0 1600 1200">
+    <!-- six cameras to the decoder: a short stub from each frame into one collector -->
+    <path class="v" d="M236 356 H252"/>
+    <path class="v" d="M236 490 H252"/>
+    <path class="v" d="M236 624 H252"/>
+    <path class="v" d="M236 758 H252"/>
+    <path class="v" d="M236 892 H252"/>
+    <path class="v" d="M236 1026 H252"/>
+    <path class="v" d="M252 340 V1026"/>
+    <path class="v" d="M252 340 H426"/><path class="hv" d="M433 340 l-13 -7 v14 z"/>
+    <!-- video: straight down from the decoder to the encoder, one arrowhead at its end -->
+    <path class="v" d="M438 340 V1026"/><path class="hv" d="M438 1038 l-7 -13 h14 z"/>
+    <!-- the branch: through the model and the reader's code, back into the video at the overlay step -->
+    <path class="v" d="M438 384 H468 V956 H443"/>
+    <rect class="nv" x="433" y="335" width="10" height="10"/>
+    <rect class="nv" x="463" y="423" width="10" height="10"/>
+    <rect class="nv" x="463" y="511" width="10" height="10"/>
+    <rect class="nv" x="463" y="599" width="10" height="10"/>
+    <rect class="nv" x="463" y="687" width="10" height="10"/>
+    <rect class="nv" x="463" y="775" width="10" height="10"/>
+    <rect class="nv" x="463" y="863" width="10" height="10"/>
+    <rect class="nv" x="433" y="951" width="10" height="10"/>
+    <rect class="nv" x="433" y="1039" width="10" height="10"/>
+    <!-- what the reader's code decides, in copper: from its own row, one gutter clear of the rows, to the first alert -->
+    <path class="cu" d="M1056 780 H1080 V352 H1092"/><path class="hcu" d="M1106 352 l-14 -8 v16 z"/>
+    <!-- encoder to the screen -->
+    <path class="v" d="M1056 1044 H1092"/><path class="hv" d="M1105 1044 l-13 -7 v14 z"/>
+  </svg>
+</div></div></body></html>
