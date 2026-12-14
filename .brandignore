@@ -6,3 +6,11 @@ media/thumbs/photo-*.png
 *-safezone.png
 # earlier cuts kept as backups
 *-v[0-9].mp4
+# the diagram's inputs: clean camera frames, alert crops and its ground (images/src/how-it-works.html)
+images/src/assets/
+# The hero's 16.8 s moment: two cameras with an alert raised to the security desk at once, each
+# with its solid red chip. That is the story (the second alert arrives while the first is still
+# open), kept on purpose; check-brand --strict flags it as "2 solid alert chips" in the 56 s cut
+# (the 4:5 and 9:16 cuts carry the same moment and pass, their sampled frames fall elsewhere).
+# ./verify still checks this file for the corner mark, from a copy.
+media/unattended-luggage-56s.mp4

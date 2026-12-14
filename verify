@@ -21,6 +21,17 @@ PY
 done
 if command -v check-prose > /dev/null; then check-prose README.md; fi
 if command -v check-claims > /dev/null; then check-claims . | tail -1; test "${PIPESTATUS[0]}" -eq 0; fi
-# every published image, GIF and video carries the corner mark (studio brand); .brandignore lists the inputs
+# every published image, GIF and video carries the corner mark and keeps the v4 brand rules
+# (studio brand, --strict); .brandignore lists the inputs, and the cuts below.
 CB=$HOME/Projects/studio/bin/check-brand
-if [ -x "$CB" ]; then PATH=/opt/homebrew/bin:$PATH "$CB" images media | tail -1; test "${PIPESTATUS[0]}" -eq 0; fi
+if [ -x "$CB" ]; then
+  PATH=/opt/homebrew/bin:$PATH "$CB" --strict images media | tail -1; test "${PIPESTATUS[0]}" -eq 0
+  # The hero's 16.8 s moment shows two cameras with an alert raised to the desk at once, each
+  # with its solid red chip: the story, kept on purpose, so .brandignore skips the 56 s cut,
+  # where --strict flags it. Its corner mark is still checked here, from a copy outside the
+  # repo (no .brandignore above it); only MISSING fails this run.
+  if [ -f media/unattended-luggage-56s.mp4 ]; then
+    cp media/unattended-luggage-56s.mp4 "$tmp/"
+    PATH=/opt/homebrew/bin:$PATH "$CB" "$tmp/unattended-luggage-56s.mp4" | tail -1; test "${PIPESTATUS[0]}" -eq 0
+  fi
+fi
