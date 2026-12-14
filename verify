@@ -30,8 +30,10 @@ if [ -x "$CB" ]; then
   # with its solid red chip: the story, kept on purpose, so .brandignore skips the 56 s cut,
   # where --strict flags it. Its corner mark is still checked here, from a copy outside the
   # repo (no .brandignore above it); only MISSING fails this run.
-  if [ -f media/unattended-luggage-56s.mp4 ]; then
-    cp media/unattended-luggage-56s.mp4 "$tmp/"
-    PATH=/opt/homebrew/bin:$PATH "$CB" "$tmp/unattended-luggage-56s.mp4" | tail -1; test "${PIPESTATUS[0]}" -eq 0
-  fi
+  # images/hero.gif is the same story with the desk's solid red cards (Sam, 2026-12-15): same treatment.
+  for f in media/unattended-luggage-56s.mp4 images/hero.gif; do
+    [ -f "$f" ] || continue
+    cp "$f" "$tmp/"
+    PATH=/opt/homebrew/bin:$PATH "$CB" "$tmp/$(basename "$f")" | tail -1; test "${PIPESTATUS[0]}" -eq 0
+  done
 fi

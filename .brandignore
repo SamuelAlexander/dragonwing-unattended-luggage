@@ -14,3 +14,8 @@ images/src/assets/
 # (the 4:5 and 9:16 cuts carry the same moment and pass, their sampled frames fall elsewhere).
 # ./verify still checks this file for the corner mark, from a copy.
 media/unattended-luggage-56s.mp4
+# The README's hero GIF is the same 32 s, and since 2026-12-15 every alert that reaches the desk is
+# a solid red card in the Security desk panel, newest on top (Sam kept the v1 red cards and tile
+# frames): from 13.5 s on, a frame carries the tiles' chips and the desk's cards, so --strict counts
+# more than one. Kept on purpose; ./verify checks its corner mark from a copy, like the 56 s cut.
+images/hero.gif
