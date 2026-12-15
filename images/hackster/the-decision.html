@@ -1,9 +1,11 @@
 <!doctype html>
 <!-- The bag states from the README's Mermaid diagram ("The decision"), drawn in the brand
-     (v4) for sites that don't render Mermaid, in the style of the article tables beside it
-     (studio brand tools/article_pngs.py): petrol, each state between 2 px hairlines, no cards.
-     The states' colours mean what they mean on the overlay: amber while the owner is away
-     (the timer runs), red once the alert is raised; the rest stays calm. The corner mark is
+     (v4, round 5: one card per state, each state in its colour and its word) for sites that
+     don't render Mermaid. Moving is a plain card; Attended, the bag with its owner, an azure
+     info card (azure is the overlay's colour for an owned bag); Owner away amber (the timer
+     runs: a 2 px amber frame over a 14 % amber tint, the name in amber); Alert the solid red
+     card the security desk shows (#B21820 behind bone, a 2 px #F0343A frame). The forward path
+     is azure arrows, the one into Alert red; the ways back are quiet hairlines. The corner mark is
      the brand's, bone at 85 %, 24 px. Render:
        /opt/homebrew/bin/node ~/Projects/studio/brand/tools/shoot.mjs shots.json
      with [{"url": "file://<repo>/images/hackster/the-decision.html", "out": "<repo>/images/hackster/the-decision.png", "w": 1440, "h": 440}] -->
@@ -11,43 +13,53 @@
 <style>
   @font-face { font-family: "Montserrat"; src: url("../../assets/fonts/Montserrat-SemiBold.ttf"); font-weight: 600; }
   @font-face { font-family: "Montserrat"; src: url("../../assets/fonts/Montserrat-Bold.ttf"); font-weight: 700; }
-  :root { --petrol: #172825; --line: #314A45; --haze: #6F908A; --text: #F2F4EE; --text-2: #ACBEB9;
-          --warn: #FACA34; --alert: #F0343A; }
+  :root { --petrol: #172825; --card: #1D332E; --line: #314A45; --haze: #6F908A; --text: #F2F4EE; --text-2: #ACBEB9;
+          --warn: #FACA34; --alert: #F0343A; --alert-fill: #B21820; --info: #1E9EFF;
+          --warn-tint: rgba(250, 202, 52, .14); --info-tint: rgba(30, 158, 255, .12); }
   html, body { margin: 0; background: var(--petrol); }
   .frame { position: relative; width: 1440px; height: 440px; background: var(--petrol); color: var(--text);
            font-family: "Montserrat", sans-serif; overflow: hidden; }
-  .state { position: absolute; top: 200px; width: 220px; height: 96px; box-sizing: border-box; padding: 16px 0 0;
-           border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); }
+  .state { position: absolute; top: 200px; width: 220px; height: 96px; box-sizing: border-box; padding: 14px 16px 0;
+           background: var(--card); border: 2px solid var(--line); }
   .state .name { font-weight: 700; font-size: 28px; line-height: 1.15; white-space: nowrap; }
-  .state .sub { font-weight: 600; font-size: 18px; color: var(--text-2); margin-top: 6px; }
+  .state .sub { font-weight: 600; font-size: 18px; color: var(--text-2); margin-top: 6px; white-space: nowrap; }
+  .state.attended { background: linear-gradient(var(--info-tint), var(--info-tint)), var(--card); border-color: var(--info); }
+  .state.away { background: linear-gradient(var(--warn-tint), var(--warn-tint)), var(--card); border-color: var(--warn); }
   .state.away .name { color: var(--warn); }
-  .state.alert .name { color: var(--alert); }
+  .state.alert { background: var(--alert-fill); border-color: var(--alert); }
+  .state.alert .sub { color: var(--text); }
   svg { position: absolute; inset: 0; }
   svg path { fill: none; stroke: var(--haze); stroke-width: 2; }
+  svg path.flow { stroke: var(--info); stroke-width: 3; }
+  svg path.alert { stroke: var(--alert); stroke-width: 3; }
   svg .dot { fill: var(--haze); stroke: none; }
   svg text { fill: var(--text-2); font: 600 18px "Montserrat", sans-serif; }
   .bug { position: absolute; right: 48px; bottom: 28px; height: 24px; opacity: .85; }  /* Sam's corner mark */
 </style></head>
 <body><div class="frame">
   <div class="state" style="left:48px"><div class="name">Moving</div><div class="sub">Not yet still</div></div>
-  <div class="state" style="left:440px"><div class="name">Attended</div><div class="sub">Owner nearby</div></div>
+  <div class="state attended" style="left:440px"><div class="name">Attended</div><div class="sub">Owner nearby</div></div>
   <div class="state away" style="left:810px"><div class="name">Owner away</div><div class="sub">Timer running</div></div>
   <div class="state alert" style="left:1180px"><div class="name">Alert</div><div class="sub">Unattended bag</div></div>
 
   <svg viewBox="0 0 1440 440">
     <defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M0 0 L10 5 L0 10 z" fill="#6F908A" stroke="none"/></marker></defs>
+      <path d="M0 0 L10 5 L0 10 z" fill="#6F908A" stroke="none"/></marker>
+      <marker id="head-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1E9EFF" stroke="none"/></marker>
+      <marker id="head-alert" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#F0343A" stroke="none"/></marker></defs>
     <!-- start -->
-    <circle class="dot" cx="150" cy="60" r="10"/>
-    <path d="M150 70 V194" marker-end="url(#head)"/>
+    <circle cx="150" cy="60" r="10" fill="#1E9EFF"/>
+    <path class="flow" d="M150 70 V194" marker-end="url(#head-flow)"/>
     <text x="168" y="142">bag detected</text>
     <!-- forward -->
-    <path d="M276 264 H434" marker-end="url(#head)"/>
+    <path class="flow" d="M270 264 H434" marker-end="url(#head-flow)"/>
     <text x="355" y="222" text-anchor="middle">still for 2 s,</text>
     <text x="355" y="246" text-anchor="middle">owner assigned</text>
-    <path d="M668 264 H804" marker-end="url(#head)"/>
+    <path class="flow" d="M662 264 H804" marker-end="url(#head-flow)"/>
     <text x="737" y="246" text-anchor="middle">owner leaves</text>
-    <path d="M1038 264 H1174" marker-end="url(#head)"/>
+    <path class="alert" d="M1032 264 H1174" marker-end="url(#head-alert)"/>
     <text x="1106" y="246" text-anchor="middle">gone for 10 s</text>
     <!-- owner back: from Owner away and from Alert -->
     <path d="M1290 198 V120 H550 V194" marker-end="url(#head)"/>
