@@ -8,14 +8,10 @@ media/thumbs/photo-*.png
 *-v[0-9].mp4
 # the diagram's inputs: clean camera frames, alert crops and its ground (images/src/how-it-works.html)
 images/src/assets/
-# The hero's 16.8 s moment: two cameras with an alert raised to the security desk at once, each
-# with its solid red chip. That is the story (the second alert arrives while the first is still
-# open), kept on purpose; check-brand --strict flags it as "2 solid alert chips" in the 56 s cut
-# (the 4:5 and 9:16 cuts carry the same moment and pass, their sampled frames fall elsewhere).
-# ./verify still checks this file for the corner mark, from a copy.
-media/unattended-luggage-56s.mp4
-# The README's hero GIF is the same 32 s, and since 2026-12-15 every alert that reaches the desk is
-# a solid red card in the Security desk panel, newest on top (Sam kept the v1 red cards and tile
-# frames): from 13.5 s on, a frame carries the tiles' chips and the desk's cards, so --strict counts
-# more than one. Kept on purpose; ./verify checks its corner mark from a copy, like the 56 s cut.
-images/hero.gif
+# The hero's story has two alerts open at once (the second arrives while the first is still
+# open), and every alert that reaches the security desk is a solid red card there, newest on top
+# (Sam kept the v1 red cards and tile frames, 2026-12-15). So from 13.5 s on a frame carries the
+# tiles' chips and the desk's cards, and --strict counts more than one. Only that rule is waived;
+# the mark and every other check still run on these files.
+media/unattended-luggage-56s.mp4  rule:extra-chips  # two open alerts and the desk's red cards are the story
+images/hero.gif  rule:extra-chips  # the same 32 s story as the 56 s cut

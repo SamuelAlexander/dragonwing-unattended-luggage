@@ -26,14 +26,6 @@ if command -v check-claims > /dev/null; then check-claims . | tail -1; test "${P
 CB=$HOME/Projects/studio/bin/check-brand
 if [ -x "$CB" ]; then
   PATH=/opt/homebrew/bin:$PATH "$CB" --strict images media | tail -1; test "${PIPESTATUS[0]}" -eq 0
-  # The hero's 16.8 s moment shows two cameras with an alert raised to the desk at once, each
-  # with its solid red chip: the story, kept on purpose, so .brandignore skips the 56 s cut,
-  # where --strict flags it. Its corner mark is still checked here, from a copy outside the
-  # repo (no .brandignore above it); only MISSING fails this run.
-  # images/hero.gif is the same story with the desk's solid red cards (Sam, 2026-12-15): same treatment.
-  for f in media/unattended-luggage-56s.mp4 images/hero.gif; do
-    [ -f "$f" ] || continue
-    cp "$f" "$tmp/"
-    PATH=/opt/homebrew/bin:$PATH "$CB" "$tmp/$(basename "$f")" | tail -1; test "${PIPESTATUS[0]}" -eq 0
-  done
+  # The hero's extra red chips and desk cards are waived by rule:extra-chips in .brandignore;
+  # the mark and the other checks still run on those files.
 fi
