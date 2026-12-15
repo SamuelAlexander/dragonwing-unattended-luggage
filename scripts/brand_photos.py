@@ -4,7 +4,7 @@ recorded tracker output run through scripts/luggage.py, drawn with the studio br
 overlay (fine.draw_luggage). Nothing here counts or times anything; every label is the app's.
 
     python3 scripts/brand_photos.py frames     # results/brand_frames/: clean frames and the app's scenes
-    python3 scripts/brand_photos.py diagram    # images/src/assets/ and the alert rows of how-it-works.html
+    python3 scripts/brand_photos.py diagram    # images/src/assets/, the camera and desk blocks of both diagrams
     python3 scripts/brand_photos.py overlay    # images/overlay.png
 
 frames steps the hero's six cameras (render_hero.Hero, the same curation, from T = 0) and keeps
@@ -115,23 +115,31 @@ hackster = cover(1600, 1200)
 
 # ---------------------------------------------------------------- the diagram
 def diagram():
-    """images/src/assets for images/src/how-it-works.html: the hero's six cameras at
-    T = 20.0 s, clean (they are the input); a 4:3 cut round each bag the app has raised an
-    alert for, with its thin alert box; the screen, a camera the app has as clear, with its
-    overlay. The alert rows of the HTML (timer, camera) are written from the app's scenes."""
+    """images/src/assets for images/src/how-it-works.html and its phone variant: the hero's six
+    cameras at T = 20.0 s, clean (they are the input); a 4:3 cut round each bag the app has
+    raised an alert for, with its thin alert box; the screen, a camera the app has as clear,
+    with its overlay. Both HTML files get their camera block (a camera whose alert reached the
+    desk framed in red, one with a running timer in amber) and their desk block (one solid red
+    card per alert, newest first, with the app's timer) from the app's scenes."""
     a = os.path.join(ROOT, "images", "src", "assets")
     os.makedirs(a, exist_ok=True)
-    alerts = []
+    alerts, status = [], []
     for i in range(6):
         im, sc = moment(i, WALL_T)
         im.resize((248, 186), Image.LANCZOS).save(f"{a}/cam{i + 1}.jpg", quality=92)
+        status.append(sc["status"])
         if sc["status"] == "alert":
             alerts.append((sc["status_secs"], i, sc))
-    rows = []
-    for secs, i, sc in sorted(alerts):            # newest alert first: the shortest wait past the limit
+    frame = {"alert": "photo alert", "unattended": "photo warn"}
+    cams = {"full": [f'  <img class="{frame.get(st, "photo")}" id="cam{i + 1}" src="assets/cam{i + 1}.jpg" alt="" '
+                     f'style="left:80px; top:{308 + 134 * i}px; width:152px; height:114px">' for i, st in enumerate(status)],
+            "phone": [f'  <img class="{frame.get(st, "photo")}" src="assets/cam{i + 1}.jpg" alt="" '
+                      f'style="left:{80 + 156 * i}px; top:284px; width:140px; height:105px">' for i, st in enumerate(status)]}
+    rows = {"full": [], "phone": []}
+    for k, (secs, i, sc) in enumerate(sorted(alerts)):     # newest alert first: the shortest wait past the limit
         im, _ = moment(i, WALL_T)
         im = F.draw_luggage(im.resize((960, 720), Image.LANCZOS), sc, s=1.0, chips=False)
-        x, y, w, h = (v * k for v, k in zip(sc["bags"][0]["box"], (960, 720, 960, 720)))
+        x, y, w, h = (v * k_ for v, k_ in zip(sc["bags"][0]["box"], (960, 720, 960, 720)))
         rw = min(960, max(w * 2.6, h * 2.6 * 4 / 3, 240))
         rh = rw * 3 / 4
         x1 = min(max(0, x + w / 2 - rw / 2), 960 - rw)
@@ -139,19 +147,28 @@ def diagram():
         name = f"alert-cam{i + 1:02d}.jpg"
         im.crop((round(x1), round(y1), round(x1 + rw), round(y1 + rh))).resize((240, 180), Image.LANCZOS).save(
             f"{a}/{name}", quality=92)
-        rows.append(f'    <div class="a"><img src="assets/{name}" alt=""><div class="t">{F.mss(secs)}</div>'
-                    f'<div class="what">Unattended</div><div class="sub">{sc["cam"]} {sc["name"]}</div></div>')
+        img, t, where = f'<img src="assets/{name}" alt="">', f'<div class="t">{F.mss(secs)}</div>', \
+            f'<div class="name">Unattended</div><div class="what">{sc["cam"]} {sc["name"]}</div>'
+        rows["full"].append(f'  <div class="card alert desk" id="a{k + 1}" style="left:1112px; top:{308 + 116 * k}px; '
+                            f'width:408px">{img}{where}{t}</div>')
+        rows["phone"].append(f'  <div class="card alert desk" id="a{k + 1}" style="left:612px; top:{528 + 142 * k}px; '
+                             f'width:388px">{img}{t}{where}</div>')
         print(name, sc["cam"], sc["name"], "alert", F.mss(secs))
+    assert len(alerts) == 3, "the desk holds three cards"
     im, sc = moment(SCREEN_CAM - 1, WALL_T)
     assert sc["status"] == "clear", sc["status"]
     F.draw_luggage(im.resize((384, 288), Image.LANCZOS), sc, s=1.6, chips=False).save(f"{a}/screen.jpg", quality=92)
-    path = os.path.join(ROOT, "images", "src", "how-it-works.html")
-    html = open(path).read()
-    block = "<!-- alerts: written by brand_photos.py diagram -->\n" + "\n".join(rows) + "\n    <!-- /alerts -->"
-    html, n = re.subn(r"<!-- alerts: written by brand_photos.py diagram -->.*?<!-- /alerts -->", lambda m: block, html,
-                      flags=re.S)
-    assert n == 1, "how-it-works.html: no alerts block"
-    open(path, "w").write(html)
+    for kind, fn in (("full", "how-it-works.html"), ("phone", "how-it-works-phone.html")):
+        path = os.path.join(ROOT, "images", "src", fn)
+        html = open(path).read()
+        for block, lines in (("cams", cams[kind]), ("alerts", rows[kind])):
+            text = f"<!-- {block}: written by brand_photos.py diagram -->\n" + "\n".join(lines) + f"\n  <!-- /{block} -->"
+            html, n = re.subn(rf"<!-- {block}: written by brand_photos.py diagram -->.*?<!-- /{block} -->",
+                              lambda m: text.lstrip(), html, flags=re.S)
+            assert n == 1, f"{fn}: no {block} block"
+        if kind == "full":
+            assert f'{sc["cam"]} {sc["name"]}' in html, "the screen's camera"
+        open(path, "w").write(html)
 
 
 # ---------------------------------------------------------------- the overlay still
