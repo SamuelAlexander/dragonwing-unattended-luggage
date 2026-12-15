@@ -8,14 +8,15 @@
               snapshot of the bag that flies to the "Security desk" panel: what the app
               publishes over MQTT and Redis, shown as the desk would see it.
   20.3-22.6 s the corridor's alert comes to the front, full size.
-  22.6-32 s   how it works: the cameras shrink into a box, the alert card into the
-              security desk, and the board appears between them with the IMSDK pipeline
-              in two lanes: the video on one side, beside Qualcomm's product photo of the
-              IQ-9075 EVK, and the AI path on the other. Each element is shown by name,
-              what it does in plain words, and the hardware it runs on; our Python is the
-              card with its name in copper. A frame then runs through it, twice. (The
-              README's diagram, images/how-it-works.png, is the still version of this frame:
-              images/src/how-it-works.html.)
+  22.6-32 s   how it works, as the README's diagram draws it (images/src/how-it-works.html;
+              in 4:5 its phone variant): the cameras shrink into the Cameras zone, those
+              whose alert reached the desk framed in red; the alert card into the Security
+              desk, where every alert is a solid red card with the app's timer; the board
+              appears between them with the IMSDK pipeline, one card per step (its name,
+              what it does in plain words, where it runs), the video's rail beside the
+              branch, and our Python as the card in copper with its rule in amber and red.
+              The screen shows a camera the app has as clear, framed in green. A frame then
+              runs through it, twice, along azure arrows; the alert leaves on the red one.
 
 An illustration, made offline like render_wall.py: every tile plays an ABODA clip with
 the board's recorded tracker output replayed through the real logic (luggage.py) from
@@ -44,6 +45,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hud as H  # noqa: E402
+from luggage import Config  # noqa: E402
 from render_wall import Tile, bgr  # noqa: E402
 
 # Brand v4 (studio brand/, found through STUDIO): petrol panels, bone type, copper on what the
@@ -93,11 +95,13 @@ CAPTIONS = [                         # (start, end, text)
     (17.6, 22.5, "Alerts go to the security desk"),
 ]
 
-# Finale, in seconds after END: the wall and the alert card fly into a diagram of the
-# IMSDK pipeline running on the board
-F_MORPH = 0.9                        # tiles -> the cameras box, alert card -> the desk
+# Finale, in seconds after END: the wall and the alert card fly into the README's diagram
+# (images/src/how-it-works.html; in 4:5 its phone variant, how-it-works-phone.html): the same
+# zones, one card per step, the reader's code in copper, the desk's alerts as solid red cards
+# and the same words, drawn frame by frame at the HTML's places (FIN, in the HTML's pixels).
+F_MORPH = 0.9                        # tiles -> the cameras zone, alert card -> the desk
 F_TITLE = (0.5, 1.05)
-F_BOARD = (0.45, 1.05)               # the board's box, photo and name
+F_BOARD = (0.45, 1.05)               # the board's zone, photo and name
 F_CARD, F_CARD_DT = 0.8, 0.1         # the pipeline's cards appear one after another
 F_RAIL = (1.0, 1.8)                  # the video's own path
 F_LINKS = (1.75, 2.25)               # arrows in and out
@@ -105,38 +109,92 @@ CHASES = (2.45, 5.6)                 # a frame runs through the pipeline (start 
 STEP = 0.3                           # one hop of a run
 TITLE = "No bag left behind"
 TITLE_KEY = "behind"                 # in copper
-# The pipeline as drawn: element, what it does, where it runs (None: no chip), and when a
-# run lights it (hops after the run starts). Two lanes: the video on the left (decoder,
-# composer, encoder), the AI path on the right. The decoder feeds both (a tee); our
-# Python's overlay joins the video at the composer, its alerts leave through IMSDK's
-# publishers.
-CARDS = {
-    "dec": ("v4l2h264dec", "Decode the video", "CODEC", 1),
-    "conv": ("qtimlvconverter", "Resize frames for the model", "GPU", 2),
-    "tfl": ("qtimltflite", "YOLOX finds people and bags", "NPU", 3),
-    "post": ("qtimlpostprocess", "Turn its output into boxes", "CPU", 4),
-    "trk": ("qtiobjtracker", "Give each one an ID", "CPU", 5),
-    "py": ("luggage.py", "Your code: owner + timer", "CPU", 6),
-    "mix": ("qtivcomposer", "Add the overlay", "GPU", 7),
-    "msg": ("qtimsgpub · qtiredissink", "Send alerts over MQTT and Redis", None, 7),
-    "enc": ("v4l2h264enc", "Compress the video", "CODEC", 8),
+ALERT_AFTER = Config().alert_after_s # luggage.py's rule, as the diagram writes it
+# A step: name, what it does, where it runs, and when a run lights it (hops after the run
+# starts). The main path runs full width; Resize to Publish is the branch beside the video's
+# rail, which goes from the decoder straight down to the composer.
+STEPS = {
+    "land": {
+        "decode": ("Decode", "v4l2h264dec, H.264 to frames", "Codec", 1),
+        "resize": ("Resize", "qtimlvconverter, to the model's input", "GPU", 2),
+        "detect": ("Detect", "qtimltflite, YOLOX finds people and bags", "NPU", 3),
+        "parse": ("Parse", "qtimlpostprocess, its output to boxes", "CPU", 4),
+        "track": ("Track", "qtiobjtracker, an ID for each one", "CPU", 5),
+        "mine": ("luggage.py", "ties each bag to its owner and times the owner's absence", "CPU", 6),
+        "publish": ("Publish", "qtimsgpub, qtiredissink, over MQTT and Redis", "CPU", 7),
+        "overlay": ("Overlay", "qtivcomposer, blends the overlay onto the video", "GPU", 8),
+        "encode": ("Encode", "v4l2h264enc, to stream or save", "Codec", 9),
+    },
+    "port": {                        # fewer, wider cards: Resize, Detect and Parse share "Detect"
+        "decode": ("Decode", "H.264 to frames", "Codec", 1),
+        "detect": ("Detect", "YOLOX: people, bags", "NPU", 2),
+        "track": ("Track", "an ID for each one", "CPU", 3),
+        "mine": ("luggage.py", "bag, owner, timer", "CPU", 4),
+        "publish": ("Publish", "MQTT and Redis", "CPU", 5),
+        "overlay": ("Overlay", "boxes on the video", "GPU", 6),
+        "encode": ("Encode", "to stream or save", "Codec", 7),
+    },
 }
-ORDER = list(CARDS)                  # the order they appear in
-SLOT = {"dec": (0, 0), "mix": (0, 4), "enc": (0, 5),                        # (lane, row)
-        "conv": (1, 0), "tfl": (1, 1), "post": (1, 2), "trk": (1, 3), "py": (1, 4), "msg": (1, 5)}
-LINKS = [("dec", "conv"), ("conv", "tfl"), ("tfl", "post"), ("post", "trk"), ("trk", "py"),
-         ("py", "mix"), ("py", "msg"), ("mix", "enc")]
-# The rest of a run, in hops: the frame also goes straight down the video lane, then the
-# alert reaches the desk and the video the screen.
-H_RAIL = (1.6, 6.9)
-H_DESK = (7.2, 8.2)
-H_SCREEN = (8.3, 9.3)
-CARD_FILL = TK.PETROL_LIT            # an IMSDK element
+RULE = {"land": "Owner away: timer runs", "port": "Away: timer"}   # then "10 s: alert"
+# The rest of a run, in hops: down the video's rail, the alert to the desk, the video to the screen.
+HOPS = {"land": dict(rail=(1.6, 7.9), desk=(7.4, 8.4), screen=(9.3, 10.3)),
+        "port": dict(rail=None, desk=(5.4, 6.4), screen=(7.3, 8.3))}
+# Where everything sits, in the HTML's pixels (1600 wide, or 1080 for the phone variant), and
+# the type: (size, baseline below the box's top). The finale scales it to the frame's width.
+FIN = {
+    "land": dict(
+        base=1600, title=(61, 108, 68), lede=(64, 155, 26, "How the pipeline runs on the Dragonwing IQ-9075"),
+        zone_h2=(28, 40), zone_p=(19, 70),
+        zones=dict(cams=((64, 212, 184, 900), "Cameras", "six 1080p"),
+                   board=((284, 212, 776, 900), "Dragonwing IQ-9075", "Qualcomm IMSDK"),
+                   desk=((1096, 212, 440, 450), "Security desk", "over MQTT and Redis"),
+                   screen=((1096, 700, 440, 378), "Screen", "or MP4")),
+        slots=[(80, 308 + 134 * i, 152, 114) for i in range(6)], slot_frame=3,
+        evk=(964, 222, 58),
+        cards=dict(decode=(330, 308, 706, 66), resize=(378, 392, 658, 66), detect=(378, 476, 658, 66),
+                   parse=(378, 560, 658, 66), track=(378, 644, 658, 66), mine=(378, 728, 658, 112),
+                   publish=(378, 858, 658, 66), overlay=(330, 942, 706, 66), encode=(330, 1026, 706, 66)),
+        card=dict(pad=18, name=(28, 33), what=(19, 56), mine_name=33, mine_what=56, rule=(22, 92),
+                  chip=(14, 14, 12, 5, 9, 4, .12), tag=(14, 14, 11, 20, 6, .12)),
+        dcards=[(1112, 308 + 116 * k, 408, 102) for k in range(3)],
+        desk=dict(img=(6, 6, 120, 86), name=(142, 36, 24), what=(142, 72, 19), t=(-16, 42, 36)),
+        clear=dict(word=(1518, 739, 24), cam=(1518, 769, 19)),
+        video=(1112, 796, 344, 258), photo_frame=3,
+        rail=dict(x=354, label=(360, 612, 14, .14)),
+        stubs=True, cin=[(250, 1035), (266, 1035), (266, 341), (330, 341)], chain_x=760,
+        to_desk=[(1036, 891), (1074, 891), (1074, 359), (1112, 359)],
+        to_screen=[(1036, 1059), (1078, 1059), (1078, 925), (1112, 925)],
+        wire=(3, 12)),
+    "port": dict(
+        base=1080, title=(61, 123, 74), lede=(64, 179, 30, "How it runs on the Dragonwing IQ-9075"),
+        zone_h2=(34, 46), zone_p=(25, 82),
+        zones=dict(cams=((64, 222, 952, 185), "Six cameras", None),
+                   board=((64, 432, 500, 818), "On the board", "Qualcomm IMSDK"),
+                   desk=((596, 432, 420, 528), "Security desk", "alerts, newest first"),
+                   screen=((596, 990, 420, 242), "Screen", None)),
+        slots=[(80 + 156 * i, 284, 140, 105) for i in range(6)], slot_frame=4,
+        evk=None,
+        cards=dict(decode=(82, 528, 464, 80), detect=(82, 624, 464, 80), track=(82, 720, 464, 80),
+                   mine=(82, 816, 464, 128), publish=(82, 960, 464, 80), overlay=(82, 1056, 464, 80),
+                   encode=(82, 1152, 464, 80)),
+        card=dict(pad=16, name=(38, 40), what=(25, 70), mine_name=48, mine_what=79, rule=(27, 113),
+                  chip=(19, 12, 14, 6, 9, 5, .1), tag=(19, 12, 14, 26, 6, .1)),
+        dcards=[(612, 528 + 142 * k, 388, 128) for k in range(3)],
+        desk=dict(img=(6, 6, 140, 112), t=(162, 46, 46), name=(162, 81, 27), what=(162, 113, 22)),
+        clear=dict(word=(614, 1072, 25, "left"), cam=None),
+        video=(776, 1046, 224, 168), photo_frame=4,
+        rail=None,
+        stubs=False, cin=[(400, 407), (400, 528)], chain_x=314,
+        to_desk=[(546, 1000), (580, 1000), (580, 592), (612, 592)],
+        to_screen=[(546, 1192), (776, 1192)],
+        wire=(4, 15)),
+}
+CARD_FILL = TK.PETROL_LIT            # a step's card
 GLOW_FILL = TK.TEAL                  # ...while a frame passes
-OURS_FILL = TK.PETROL_LIT            # our Python: its name in copper, a copper rule as long as the name
-OURS_GLOW = TK.TEAL
 CHIP_FILL = TK.LINE                  # where it runs
-ARROW = TK.HAZE                      # connectors
+ZONE_FILL = TK.INK                   # a zone's plate (the HTML's light ink plate, on the hero's ink)
+FLOW = TK.INFO                       # normal flow: azure arrows; an alert's path is red
+SCREEN_CAM = 1                       # the screen: CAM 02, clear, as in the diagram (red stays with the desk)
 BOARD_PHOTO = os.path.join(ROOT, "assets", "iq9075_evk_quiet.png")   # Qualcomm product photo, its violet taken down (brand v4)
 
 # Hero windows: clip time = start + T. The corridor (STAR) leads the story; Room B
@@ -689,13 +747,6 @@ class Hero:
             sx = x1 + m + j * (bw + gap)
             self.rect(canvas, sx, by, sx + bw, by + seg_h, mix(BG, on if j < filled else LINE, alpha))
 
-    def title(self, img, base, size):
-        """The finale's title, centred, its key word in copper."""
-        head = TITLE[:TITLE.index(TITLE_KEY)]
-        x = self.W / 2 - self.xbold.width(TITLE, size) / 2
-        self.xbold.put(img, head, x, base, size, TEXT)
-        self.xbold.put(img, TITLE_KEY, x + self.xbold.width(head, size), base, size, COPPER)
-
     # ------------------------------------------------------------- captions
     def caption(self, canvas, T):
         for t0, t1, text in CAPTIONS:
@@ -707,118 +758,55 @@ class Hero:
 
     # ------------------------------------------------------------- finale: how it works
     def fin_layout(self):
-        """Where the diagram goes. Landscape: cameras and screen down the left, the board
-        in the middle, the security desk on the right. Portrait: cameras across the top,
-        the board, then the screen and the desk side by side. Inside the board, two lanes:
-        the video on the left, with the board's photo and name in the stretch the video
-        skips, and the AI path on the right."""
-        px = self.px
-        F = self.fl = {}
-        if not self.portrait:
-            F["title"] = (px(84), px(54))                          # baseline, size
-            F["sz"] = dict(head=px(24), name=px(26), what=px(20), chip=px(15), card1=px(19),
-                           card2=px(16), board1=px(24), board2=px(20), rail=px(16))
-            bx1, by1 = px(352), px(128)
-            lanes, lane_gap, pad_x, pad_y = (px(304), px(392)), px(44), px(22), px(26)
-            row_h, row_gap = px(100), px(53)
-        else:
-            F["title"] = (px(80), px(54))
-            F["sz"] = dict(head=px(26), name=px(30), what=px(22), chip=px(17), card1=px(18),
-                           card2=px(15), board1=px(30), board2=px(24), rail=px(18))
-            bx1, by1 = px(24), px(312)
-            lanes, lane_gap, pad_x, pad_y = (px(400), px(540)), px(44), px(24), px(26)
-            row_h, row_gap = px(80), px(32)
-        sz = F["sz"]
-        nh = px(14) + self.bold.cap(sz["head"]) + px(14)           # a box's title block
-        lx = (bx1 + pad_x, bx1 + pad_x + lanes[0] + lane_gap)      # the lanes' left edges
-        C = F["cards"] = {}
-        for k, (lane, row) in SLOT.items():
-            y1 = by1 + pad_y + row * (row_h + row_gap)
-            C[k] = (lx[lane], y1, lx[lane] + lanes[lane], y1 + row_h)
-        bx2, by2 = C["msg"][2] + pad_x, C["enc"][3] + pad_y
-        F["board"] = (bx1, by1, bx2, by2)
-        mid = lambda r: ((r[0] + r[2]) // 2, (r[1] + r[3]) // 2)   # noqa: E731
-        F["links"] = []                                            # across a row, or down a lane
-        for a, b in LINKS:
-            ra, rb = C[a], C[b]
-            if SLOT[a][1] == SLOT[b][1]:
-                y = mid(ra)[1]
-                pts = [(ra[2], y), (rb[0], y)] if ra[0] < rb[0] else [(ra[0], y), (rb[2], y)]
-            else:
-                x = mid(ra)[0]
-                pts = [(x, ra[3]), (x, rb[1])]
-            F["links"].append((a, b, pts))
-        rx = C["dec"][0] + px(22)                                  # the video's own path
-        F["rail"] = [(rx, C["dec"][3]), (rx, C["mix"][1])]
-        F["rail_label"] = (rx + px(12), C["dec"][3] + px(12) + self.semi.cap(sz["rail"]))
-        # the board's photo and name, beside the video's path
-        ix1, ix2 = rx + px(30), C["dec"][2]
-        iy1, iy2 = F["rail_label"][1] + px(16), C["mix"][1] - px(16)
-        F["ident"] = (ix1, iy1, ix2, iy2)
-        h0, w0 = self.board_rgba.shape[:2]
-        text_h = px(20) + self.bold.cap(sz["board1"]) + px(14) + self.semi.cap(sz["board2"])
-        pw = min(int((ix2 - ix1) * 0.86), int((iy2 - iy1 - text_h) * 0.85 * w0 / h0))
-        self.board_small = cv2.resize(self.board_rgba, (pw, int(round(pw * h0 / w0))),
-                                      interpolation=cv2.INTER_AREA)
-        g = px(10)
-        if not self.portrait:
-            # cameras top left, the screen bottom left, the desk down the right
-            cx1, cx2 = px(24), bx1 - px(28)
-            tw = (cx2 - cx1 - 2 * px(14) - g) // 2
-            th = tw * 3 // 4
-            F["cams"] = (cx1, by1, cx2, by1 + nh + 3 * th + 2 * g + px(14))
-            F["slots"] = [(cx1 + px(14) + (i % 2) * (tw + g), by1 + nh + (i // 2) * (th + g), tw, th)
-                          for i in range(6)]
-            y = mid(C["dec"])[1]
-            F["in"] = [(cx2, y), (C["dec"][0], y)]
-            vw = cx2 - cx1 - 2 * px(14)
-            vh = vw * 3 // 4
-            F["screen"] = (cx1, by2 - nh - vh - px(14), cx2, by2)
-            F["video"] = (cx1 + px(14), by2 - px(14) - vh, vw, vh)
-            y = mid(C["enc"])[1]
-            F["to_screen"] = [(C["enc"][0], y), (cx2, y)]
-            dx1, dx2 = bx2 + px(30), self.W - px(24)
-            cw = dx2 - dx1 - 2 * px(14)
-            card_h, cg = self.card_height(cw), px(12)
-            dh = nh + 3 * card_h + 2 * cg + px(14)
-            F["desk"] = (dx1, by2 - dh, dx2, by2)
-            F["dcards"] = [(dx1 + px(14), by2 - dh + nh + k * (card_h + cg),
-                            dx2 - px(14), by2 - dh + nh + k * (card_h + cg) + card_h) for k in range(3)]
-            y = mid(C["msg"])[1]
-            F["to_desk"] = [(C["msg"][2], y), (dx1, y)]
-        else:
-            # cameras across the top; the screen under the video lane, the desk beside it
-            cx1, cx2, cy1 = px(24), self.W - px(24), px(104)
-            tw = (cx2 - cx1 - 2 * px(14) - 5 * g) // 6
-            th = tw * 3 // 4
-            F["cams"] = (cx1, cy1, cx2, cy1 + nh + th + px(14))
-            F["slots"] = [(cx1 + px(14) + i * (tw + g), cy1 + nh, tw, th) for i in range(6)]
-            x = mid(C["dec"])[0]
-            F["in"] = [(x, F["cams"][3]), (x, C["dec"][1])]
-            oy = by2 + px(30)                                      # the outputs' top
-            dx1, dx2 = px(362), self.W - px(24)
-            cg = px(10)
-            cw = (dx2 - dx1 - 2 * px(14) - 2 * cg) // 3
-            card_h = self.card_height(cw)
-            dh = nh + card_h + px(14)
-            F["desk"] = (dx1, oy, dx2, oy + dh)
-            F["dcards"] = [(dx1 + px(14) + k * (cw + cg), oy + nh, dx1 + px(14) + k * (cw + cg) + cw,
-                            oy + nh + card_h) for k in range(3)]
-            x = mid(C["msg"])[0]
-            F["to_desk"] = [(x, C["msg"][3]), (x, oy)]
-            vh = card_h
-            vw = vh * 4 // 3
-            F["screen"] = (cx1, oy, cx1 + vw + 2 * px(14), oy + dh)
-            F["video"] = (cx1 + px(14), oy + nh, vw, vh)
-            x = mid(C["enc"])[0]
-            F["to_screen"] = [(x, C["enc"][3]), (x, oy)]
+        """The README's diagram at this frame's size: FIN's places, in the HTML's pixels,
+        scaled to the frame's width (4:3 is the full diagram, 4:5 the phone variant)."""
+        key = "port" if self.portrait else "land"
+        spec = FIN[key]
+        s = self.W / spec["base"]
+        self.fk, self.fs = key, s
+        S = lambda v: int(round(v * s))                                   # noqa: E731
+        R = lambda r: (S(r[0]), S(r[1]), S(r[0] + r[2]), S(r[1] + r[3]))  # noqa: E731  x, y, w, h -> x1, y1, x2, y2
+        F = self.fl = {"spec": spec, "S": S}
+        F["zones"] = {k: (R(r), h2, p) for k, (r, h2, p) in spec["zones"].items()}
+        F["slots"] = [(S(x), S(y), S(w), S(h)) for x, y, w, h in spec["slots"]]
+        F["cards"] = {k: R(r) for k, r in spec["cards"].items()}
+        F["order"] = list(spec["cards"])
+        F["dcards"] = [R(r) for r in spec["dcards"]]
+        F["video"] = tuple(S(v) for v in spec["video"])
+        P = lambda pts: [(v[0] * s, v[1] * s) for v in pts]               # noqa: E731
+        F["in"] = P(spec["cin"])
+        F["stubs"] = [P([(x + w, y + h / 2), (x + w + 18, y + h / 2)]) for x, y, w, h in spec["slots"]] \
+            if spec["stubs"] else []
+        cx = spec["chain_x"]
+        order = F["order"]
+        F["links"] = [(a, P([(cx, spec["cards"][a][1] + spec["cards"][a][3]), (cx, spec["cards"][b][1])]))
+                      for a, b in zip(order, order[1:])]
+        F["rail"] = None
+        if spec["rail"]:
+            dec, ov = spec["cards"]["decode"], spec["cards"]["overlay"]
+            F["rail"] = P([(spec["rail"]["x"], dec[1] + dec[3]), (spec["rail"]["x"], ov[1])])
+        F["to_desk"], F["to_screen"] = P(spec["to_desk"]), P(spec["to_screen"])
+        if spec["evk"]:
+            x, y, h = spec["evk"]
+            h0, w0 = self.board_rgba.shape[:2]
+            hh = S(h)
+            self.board_small = cv2.resize(self.board_rgba, (int(round(hh * w0 / h0)), hh), interpolation=cv2.INTER_AREA)
+            F["evk"] = (S(x), S(y))
 
-    def card_height(self, cw):
-        """A desk card's height for its width: the snapshot on top (4:3), two lines below."""
-        sz = self.fl["sz"]
-        tp = self.px(8)
-        return tp + (cw - 2 * tp) * 3 // 4 + self.px(10) + self.bold.cap(sz["card1"]) + \
-            self.px(9) + self.semi.cap(sz["card2"]) + self.px(12)
+    def ts(self, v):
+        """A type size from the HTML's, at this frame's scale."""
+        return max(9, int(round(v * self.fs)))
+
+    @staticmethod
+    def tracked(img, font, text, x, base, size, rgb, track):
+        """Letter-spaced caps (the chips, the tag, the rail's word): one glyph at a time."""
+        for ch in text:
+            font.put(img, ch, x, base, size, rgb)
+            x += font.width(ch, size) + track * size
+        return x
+
+    def tracked_width(self, font, text, size, track):
+        return sum(font.width(ch, size) for ch in text) + track * size * len(text)
 
     # helpers -------------------------------------------------------------------
     def faded(self, img, rect, a, draw):
@@ -864,17 +852,22 @@ class Hero:
             left -= d
         return pts[-1]
 
-    def arrow(self, img, pts, f, col, head=13):
-        """A polyline drawn up to fraction f; its head once complete. The line stops at
-        the head's base, so its thick end never shows past the tip."""
+    def arrow(self, img, pts, f, col, head=True):
+        """A polyline drawn up to fraction f, at the diagram's stroke; its filled head, 3 px
+        short of the end as the HTML draws it, once complete."""
         if f <= 0:
             return
-        t = max(1, self.px(3))
-        s = self.px(head)
-        back = s * math.cos(0.45) - 1                              # tip to the head's base
+        w, hs = self.fl["spec"]["wire"]
+        t = max(1, int(round(w * self.fs)))
+        s = hs * self.fs
+        if head:                                                   # the tip stops short of the target
+            (x0, y0), (x1, y1) = pts[-2], pts[-1]
+            d = math.dist((x0, y0), (x1, y1)) or 1
+            g = 3 * self.fs
+            pts = pts[:-1] + [(x1 - (x1 - x0) / d * g, y1 - (y1 - y0) / d * g)]
         segs = list(zip(pts, pts[1:]))
         total = sum(math.dist(p, q) for p, q in segs)
-        left = min(f * total, total - back)
+        left = min(f * total, total - (s if head else 0))
         for p, q in segs:
             d = math.dist(p, q)
             k = min(1.0, left / d) if d else 1.0
@@ -884,15 +877,14 @@ class Hero:
             left -= d
             if left <= 0:
                 break
-        if f >= 1:
+        if f >= 1 and head:
             (x0, y0), (x1, y1) = pts[-2], pts[-1]
             ang = math.atan2(y1 - y0, x1 - x0)
-            tri = [(x1, y1),
-                   (x1 - s * math.cos(ang - 0.45), y1 - s * math.sin(ang - 0.45)),
-                   (x1 - s * math.cos(ang + 0.45), y1 - s * math.sin(ang + 0.45))]
-            sh = 4                                                 # sub-pixel corners
+            ux, uy = math.cos(ang), math.sin(ang)
+            bx, by = x1 - ux * s, y1 - uy * s
+            tri = [(x1, y1), (bx - uy * s * .55, by + ux * s * .55), (bx + uy * s * .55, by - ux * s * .55)]
             cv2.fillPoly(img, [np.array([(round(x * 16), round(y * 16)) for x, y in tri], np.int32)],
-                         bgr(col), cv2.LINE_AA, shift=sh)
+                         bgr(col), cv2.LINE_AA, shift=4)
 
     def dot(self, img, pts, f, col, scale=1.0):
         for j, (df, s) in enumerate(((0.0, 12), (0.07, 9), (0.14, 6))):   # dot and its trail
@@ -924,108 +916,160 @@ class Hero:
         return None
 
     # parts ---------------------------------------------------------------------
-    def node_box(self, img, rect, title, border=LINE, bw=None):
+    def frame_in(self, img, rect, rgb, w):
+        """A w px frame inside rect (x1, y1, x2, y2: x2, y2 exclusive)."""
         x1, y1, x2, y2 = rect
-        self.rect(img, x1, y1, x2, y2, PANEL)
-        self.rect(img, x1, y1, x2, y2, border, bw or max(1, self.px(2)))
-        s = self.fl["sz"]["head"]
-        self.bold.put(img, title, x1 + self.px(14), y1 + self.px(14) + self.bold.cap(s), s, TEXT)
+        for k in range(w):
+            self.rect(img, x1 + k, y1 + k, x2 - 1 - k, y2 - 1 - k, rgb, 1)
+
+    def zone(self, img, key, border=LINE, bw=2):
+        """A zone: the ink plate in a 2 px hairline, its name and its sub line."""
+        (x1, y1, x2, y2), h2, p = self.fl["zones"][key]
+        spec, S = self.fl["spec"], self.fl["S"]
+        self.rect(img, x1, y1, x2 - 1, y2 - 1, ZONE_FILL)
+        self.frame_in(img, (x1, y1, x2, y2), border, max(1, S(bw)))
+        (hs, hb), (ps, pb) = spec["zone_h2"], spec["zone_p"]
+        self.bold.put(img, h2, x1 + S(18), y1 + S(hb), self.ts(hs), TEXT)
+        if p:
+            self.semi.put(img, p, x1 + S(18), y1 + S(pb), self.ts(ps), TEXT_2)
 
     def board(self, img):
-        """The board's box, and beside the video's path: Qualcomm's photo of the board,
-        its name, and the SDK the pipeline is built from."""
-        x1, y1, x2, y2 = self.fl["board"]
-        sz = self.fl["sz"]
-        self.rect(img, x1, y1, x2, y2, PANEL)
-        self.rect(img, x1, y1, x2, y2, LINE, max(1, self.px(2)))
-        ix1, iy1, ix2, iy2 = self.fl["ident"]
-        ph, pw = self.board_small.shape[:2]
-        b1 = self.fit(self.bold, "Dragonwing IQ-9075", sz["board1"], ix2 - ix1)
-        b2 = sz["board2"]
-        c1, c2, g0, g1 = self.bold.cap(sz["board1"]), self.semi.cap(b2), self.px(20), self.px(14)
-        top = (iy1 + iy2 - (ph + g0 + c1 + g1 + c2)) // 2
-        cx = (ix1 + ix2) // 2
-        self.paste_rgba(img, self.board_small, cx - pw // 2, top)
-        base = top + ph + g0 + c1
-        self.text_center(img, self.bold, "Dragonwing IQ-9075", cx, base, b1, TEXT)
-        self.text_center(img, self.semi, "Qualcomm IMSDK", cx, base + g1 + c2, b2, TEXT_2)
+        """The board's zone, and Qualcomm's photo of the board in its top right corner."""
+        self.zone(img, "board")
+        if self.fl["spec"]["evk"]:
+            x, y = self.fl["evk"]
+            self.paste_rgba(img, self.board_small, x, y)
 
-    def chip(self, img, unit, x2, cy, glow):
-        """Where a step runs (CODEC, GPU, NPU, CPU), right-aligned at x2; blue while lit."""
-        cs = self.fl["sz"]["chip"]
-        capc, cpx, cpy = self.bold.cap(cs), self.px(8), self.px(6)
-        cw, ch = self.bold.width(unit, cs) + 2 * cpx, capc + 2 * cpy
-        cy1 = cy - ch // 2
-        self.rect(img, x2 - cw, cy1, x2, cy1 + ch, mix(CHIP_FILL, GLOW_FILL, glow))
-        self.bold.put(img, unit, x2 - cw + cpx, cy1 + cpy + capc, cs, TEXT)
-        return cw
+    def chip(self, img, unit, x2, y1, glow):
+        """Where a step runs (CODEC, GPU, NPU, CPU) as the HTML's chip, right-aligned at x2."""
+        size, _, _, pt, px_, pb, tr = self.fl["spec"]["card"]["chip"]
+        S, cs = self.fl["S"], self.ts(size)
+        text = unit.upper()
+        tw = self.tracked_width(self.semi, text, cs, tr)
+        x1, y2 = x2 - tw - S(2 * px_), y1 + S(pt + pb) + cs
+        self.rect(img, x1, y1, x2 - 1, y2 - 1, mix(CHIP_FILL, GLOW_FILL, glow))
+        self.tracked(img, self.semi, text, x1 + S(px_), y1 + S(pt) + round(0.85 * cs), cs, TEXT, tr)
 
     def element(self, img, k, glow):
-        """One element: its name and where it runs, then what it does. The IMSDK elements
-        are plain petrol cards; our Python's name is copper, with a copper rule as long as the
-        name along the card's top edge (brand v4: the reader's code)."""
+        """One step, one card: its name (Bold), what it does (secondary) and where it runs, in
+        one fill. The reader's code: copper frame and name, "Your code" on its top edge, its
+        rule in the state colours."""
         x1, y1, x2, y2 = self.fl["cards"][k]
-        sz = self.fl["sz"]
-        name, what, unit, _ = CARDS[k]
-        bw = max(1, self.px(2))
-        if k == "py":
-            self.rect(img, x1, y1, x2, y2, mix(OURS_FILL, OURS_GLOW, glow))
-        else:
-            self.rect(img, x1, y1, x2, y2, mix(CARD_FILL, GLOW_FILL, glow))
-        if glow > 0:
-            self.rect(img, x1, y1, x2, y2, mix(CARD_FILL, TEXT, glow), bw)
-        ip = self.px(18)
-        ns, ws = sz["name"], sz["what"]
-        capn, capw, g = self.bold.cap(ns), self.semi.cap(ws), self.px(12)
-        base = (y1 + y2) // 2 - (capn + g + capw) // 2 + capn
-        cw = self.chip(img, unit, x2 - ip, base - capn // 2, glow) + self.px(12) if unit else 0
-        tx = x1 + ip
-        fs = self.fit(self.bold, name, ns, x2 - ip - cw - tx)
-        self.bold.put(img, name, tx, base, fs, COPPER if k == "py" else TEXT)
-        if k == "py":
-            self.rect(img, tx, y1, tx + self.bold.width(name, fs), y1 + max(2, self.px(3)) - 1, COPPER)
-        self.semi.put(img, what, tx, base + g + capw, self.fit(self.semi, what, ws, x2 - ip - tx),
-                      mix(TEXT_2, TEXT, 0.6 * glow))
+        spec, S = self.fl["spec"], self.fl["S"]
+        c = spec["card"]
+        name, what, unit, _ = STEPS[self.fk][k]
+        mine = k == "mine"
+        self.rect(img, x1, y1, x2 - 1, y2 - 1, mix(CARD_FILL, GLOW_FILL, glow))
+        border = COPPER if mine else mix(LINE, TEXT, glow)
+        self.frame_in(img, (x1, y1, x2, y2), border, max(1, S(2)))
+        _, cr, ct = c["chip"][:3]
+        self.chip(img, unit, x2 - S(cr), y1 + S(ct), glow)
+        tx = x1 + S(c["pad"])
+        (ns, nb), (ws, wb) = c["name"], c["what"]
+        if mine:
+            nb, wb = c["mine_name"], c["mine_what"]
+        self.bold.put(img, name, tx, y1 + S(nb), self.ts(ns), COPPER if mine else TEXT)
+        self.semi.put(img, what, tx, y1 + S(wb), self.ts(ws), mix(TEXT_2, TEXT, 0.6 * glow))
+        if mine:
+            ts_, tl, tt, lh, tp, tr = c["tag"]                     # "Your code" on the top edge
+            size = self.ts(ts_)
+            tw = self.tracked_width(self.semi, "YOUR CODE", size, tr)
+            self.rect(img, x1 + S(tl), y1 - S(tt), x1 + S(tl + 2 * tp) + tw, y1 - S(tt) + S(lh) - 1,
+                      mix(CARD_FILL, GLOW_FILL, glow))
+            self.tracked(img, self.semi, "YOUR CODE", x1 + S(tl + tp), y1 - S(tt) + S(lh) // 2 + round(0.36 * size),
+                         size, COPPER, tr)
+            rs, rb = c["rule"]                                     # the rule, in the state colours
+            size, x, y = self.ts(rs), tx, y1 + S(rb)
+            for text, col, gap in ((RULE[self.fk], WARN, 0), ("then", TEXT_2, 1), (f"{ALERT_AFTER:g} s: alert", ALERT, 0)):
+                pad = S(10 if self.fk == "land" else 8) * gap     # "then" has its padding both sides
+                x += pad
+                self.bold.put(img, text, x, y, size, col)
+                x += self.bold.width(text, size) + pad
 
-    def mini_card(self, img, rect, d, flash=0.0):
-        """An alert as the desk keeps it: the snapshot, then what and where."""
+    def desk_card(self, img, rect, d, secs, flash=0.0):
+        """An alert at the desk, as the diagram has it: the solid red card (ALERT_FILL behind
+        bone, a 2 px ALERT frame), a crop of the bag, "Unattended", the camera, and the
+        app's timer: how long the owner has been away."""
         x1, y1, x2, y2 = rect
-        sz = self.fl["sz"]
-        self.rect(img, x1, y1, x2 - 1, y2 - 1, ALERT_FILL)                  # solid red, as on the wall's desk
-        fr = max(1, self.px(2))
-        self.rect(img, x1 + fr // 2, y1 + fr // 2, x2 - 1 - fr // 2, y2 - 1 - fr // 2, mix(ALERT, TEXT, 0.6 * flash), fr)
-        tp = self.px(8)
-        tw = x2 - x1 - 2 * tp
-        th = tw * 3 // 4
+        S, c = self.fl["S"], self.fl["spec"]["desk"]
+        self.rect(img, x1, y1, x2 - 1, y2 - 1, ALERT_FILL)
+        self.frame_in(img, rect, mix(ALERT, TEXT, 0.6 * flash), max(1, S(2)))
+        ix, iy, iw, ih = c["img"]
         if d.get("crop") is not None:
-            self.photo(img, d["crop"], x1 + tp, y1 + tp, tw, th, d.get("box"))
+            w, h = S(iw), S(ih)
+            crop = self.fill(d["crop"], w, h)
+            self.paste(img, crop, x1 + S(ix), y1 + S(iy))
+            if d.get("box") is not None:                          # the bag's thin alert box
+                u1, v1, u2, v2 = d["box"]
+                ox, oy = x1 + S(ix), y1 + S(iy)
+                self.rect(img, ox + u1 * w, oy + v1 * h, ox + u2 * w, oy + v2 * h, ALERT, max(1, S(2)))
         tile = self.tiles[d["tile"]]
-        line2 = f"{tile.cfg['cam']} {tile.cfg['name']}"
-        tx = x1 + self.px(10)
-        avail = x2 - self.px(10) - tx
-        base = y1 + tp + th + self.px(10) + self.bold.cap(sz["card1"])
-        self.bold.put(img, "Unattended bag", tx, base,
-                      self.fit(self.bold, "Unattended bag", sz["card1"], avail), TEXT)
-        self.semi.put(img, line2, tx, base + self.px(9) + self.semi.cap(sz["card2"]),
-                      self.fit(self.semi, line2, sz["card2"], avail), TEXT)
+        tx, tb, tsz = c["t"]
+        t = H._mss(secs)
+        size = self.ts(tsz)
+        x = x2 + S(tx) - self.xbold.width(t, size) if tx < 0 else x1 + S(tx)
+        self.xbold.put(img, t, x, y1 + S(tb), size, TEXT)
+        nx, nb, ns = c["name"]
+        self.bold.put(img, "Unattended", x1 + S(nx), y1 + S(nb), self.ts(ns), TEXT)
+        wx, wb, ws = c["what"]
+        self.semi.put(img, f"{tile.cfg['cam']} {tile.cfg['name']}", x1 + S(wx), y1 + S(wb), self.ts(ws), TEXT)
 
     def screen(self, img, states, flash):
-        F = self.fl
-        self.node_box(img, F["screen"], "Screen or MP4", mix(LINE, TEXT, flash))
+        """The screen: a camera the app has as clear, with its overlay, framed in green and
+        its word beside it ("All clear"), as in the diagram."""
+        F, S, spec = self.fl, self.fl["S"], self.fl["spec"]
+        self.zone(img, "screen", mix(LINE, TEXT, flash))
+        st = states[SCREEN_CAM][0][0]
+        word, col = {"alert": ("Unattended", ALERT), "unattended": ("Owner away", WARN)}.get(st, ("All clear", OK))
+        c = spec["clear"]
+        wx, wb, ws = c["word"][:3]
+        size = self.ts(ws)
+        left = len(c["word"]) > 3
+        self.bold.put(img, word, S(wx) if left else S(wx) - self.bold.width(word, size), S(wb), size, col)
+        if c["cam"]:
+            tile = self.tiles[SCREEN_CAM]
+            cam = f"{tile.cfg['cam']} {tile.cfg['name']}"
+            cx, cb, cs = c["cam"]
+            size = self.ts(cs)
+            self.semi.put(img, cam, S(cx) - self.semi.width(cam, size), S(cb), size, TEXT_2)
         vx, vy, vw, vh = F["video"]
-        tile = self.tiles[STAR]
-        clean = cv2.resize(tile.crop_image(), (vw, vh), interpolation=cv2.INTER_AREA)
-        img[vy:vy + vh, vx:vx + vw] = self.overlay(clean, states[STAR][1], round(vw / 640, 2))
+        clean = self.fill(self.tiles[SCREEN_CAM].crop_image(), vw, vh)
+        img[vy:vy + vh, vx:vx + vw] = self.overlay(clean, states[SCREEN_CAM][1], round(vw / 640, 2))
+        self.frame_in(img, (vx, vy, vx + vw, vy + vh), col, max(1, S(spec["photo_frame"])))
+
+    def rail_label(self, img, a):
+        """The rail's word, "VIDEO", azure caps reading upwards beside it."""
+        x, y, size, tr = self.fl["spec"]["rail"]["label"]
+        S, size = self.fl["S"], self.ts(size)
+        w = int(self.tracked_width(self.semi, "VIDEO", size, tr)) + 2
+        h = int(size * 1.2)
+        patch = np.full((h, w, 3), bgr(ZONE_FILL), np.uint8)
+        self.tracked(patch, self.semi, "VIDEO", 0, round(0.95 * size), size, FLOW, tr)
+        patch = cv2.rotate(patch, cv2.ROTATE_90_COUNTERCLOCKWISE)
+        x1, y1 = S(x), S(y)
+        roi = img[y1:y1 + patch.shape[0], x1:x1 + patch.shape[1]]
+        roi[:] = cv2.addWeighted(patch[:roi.shape[0], :roi.shape[1]], a, roi, 1 - a, 0)
+
+    def title(self, img, a):
+        """The diagram's title, top left, its key word in copper, and the lede under it."""
+        spec, S = self.fl["spec"], self.fl["S"]
+        x, b, size = spec["title"]
+        size = self.ts(size)
+        head = TITLE[:TITLE.index(TITLE_KEY)]
+        self.xbold.put(img, head, S(x), S(b), size, mix(BG, TEXT, a))
+        self.xbold.put(img, TITLE_KEY, S(x) + self.xbold.width(head, size), S(b), size, mix(BG, COPPER, a))
+        lx, lb, ls, text = spec["lede"]
+        self.semi.put(img, text, S(lx), S(lb), self.ts(ls), mix(BG, TEXT_2, a))
 
     def finale(self, canvas, states, T):
-        """The wall shrinks into a "Cameras" box, the alert card into the "Security desk",
-        and the board appears with the IMSDK pipeline that runs on it: each element, what
-        it does, and where it runs. Then a frame runs through it, twice: down the AI lane
-        and straight down the video lane, the alert out to the desk and the video out to
-        the screen."""
+        """The wall shrinks into the "Cameras" zone, the alert card into the "Security desk",
+        and the board appears with the IMSDK pipeline that runs on it, one card per step: what
+        it does and where it runs. Then a frame runs through it, twice: down the steps and the
+        video's rail, the alert out to the desk (red) and the video out to the screen."""
         t = T - END
         F = self.fl
         C = F["cards"]
+        hops = HOPS[self.fk]
         a_bg = ease(t / 0.45)                                      # the wall and card fade...
         canvas[:] = cv2.addWeighted(canvas, 1 - a_bg, np.full_like(canvas, bgr(BG)), a_bg, 0)
         e = ease(t / F_MORPH)                                      # ...as copies fly away
@@ -1033,94 +1077,103 @@ class Hero:
         links_f = ease((t - F_LINKS[0]) / (F_LINKS[1] - F_LINKS[0]))
         hop = lambda h: STEP * h                                   # noqa: E731
 
-        # the title
-        base, size = F["title"]
-        tw = self.xbold.width(TITLE, size)
-        self.faded(canvas, (self.W / 2 - tw / 2 - 4, base - self.bold.cap(size) - 20, self.W / 2 + tw / 2 + 4,
-                            base + self.px(20)), ease((t - F_TITLE[0]) / (F_TITLE[1] - F_TITLE[0])),
-                   lambda img: self.title(img, base, size))
+        # the title and lede (drawn faded in place: the ink under them is flat)
+        ta = ease((t - F_TITLE[0]) / (F_TITLE[1] - F_TITLE[0]))
+        if ta > 0:
+            self.title(canvas, ta)
 
-        # boxes: cameras, desk, the board
-        self.faded(canvas, F["cams"], nodes_a, lambda img: self.node_box(img, F["cams"], "Cameras"))
-        desk_glow = self.glow(T, hop(H_DESK[1]), hold=0.15)
-        self.faded(canvas, F["desk"], nodes_a,
-                   lambda img: self.node_box(img, F["desk"], "Security desk", mix(LINE, ALERT, desk_glow),
-                                             self.px(2 + 2 * desk_glow)))
-        self.faded(canvas, F["board"], ease((t - F_BOARD[0]) / (F_BOARD[1] - F_BOARD[0])),
+        # zones: cameras, desk, screen, the board
+        self.faded(canvas, F["zones"]["cams"][0], nodes_a, lambda img: self.zone(img, "cams"))
+        desk_glow = self.glow(T, hop(hops["desk"][1]), hold=0.15)
+        self.faded(canvas, F["zones"]["desk"][0], nodes_a,
+                   lambda img: self.zone(img, "desk", mix(LINE, ALERT, desk_glow), 2 + 2 * desk_glow))
+        self.faded(canvas, F["zones"]["board"][0], ease((t - F_BOARD[0]) / (F_BOARD[1] - F_BOARD[0])),
                    lambda img: self.board(img))
+        self.faded(canvas, F["zones"]["screen"][0], links_f,
+                   lambda img: self.screen(img, states, self.glow(T, hop(hops["screen"][1]), hold=0.15)))
 
-        # the video lane: from the decoder straight down to the composer
-        rail_f = ease((t - F_RAIL[0]) / (F_RAIL[1] - F_RAIL[0]))
-        rail_g = self.glow(T, hop(H_RAIL[0]), hold=hop(H_RAIL[1] - H_RAIL[0]))
-        self.arrow(canvas, F["rail"], rail_f, mix(ARROW, TEXT, rail_g), head=11)
-        lx, ly = F["rail_label"]
-        rs = F["sz"]["rail"]
-        self.faded(canvas, (lx, ly - self.semi.cap(rs) - 4, lx + self.semi.width("video", rs) + 4, ly + 6), rail_f,
-                   lambda img: self.semi.put(img, "video", lx, ly, rs, mix(TEXT_2, TEXT, rail_g)))
+        # the video's rail: from the decoder straight down to the composer
+        if F["rail"]:
+            rail_f = ease((t - F_RAIL[0]) / (F_RAIL[1] - F_RAIL[0]))
+            r0, r1 = hops["rail"]
+            rail_g = self.glow(T, hop(r0), hold=hop(r1 - r0))
+            self.arrow(canvas, F["rail"], rail_f, mix(FLOW, TEXT, rail_g))
+            if rail_f > 0:
+                self.rail_label(canvas, rail_f)
 
-        # the pipeline's cards, and the links between them
-        for j, k in enumerate(ORDER):
+        # the pipeline's cards, and the arrows between them
+        steps = STEPS[self.fk]
+        for j, k in enumerate(F["order"]):
             a = ease((t - F_CARD - j * F_CARD_DT) / 0.3)
-            g = self.glow(T, hop(CARDS[k][3]))
+            g = self.glow(T, hop(steps[k][3]))
             self.faded(canvas, C[k], a, lambda img, k=k, g=g: self.element(img, k, g))
-        for a_, b_, pts in F["links"]:
-            la = ease((t - F_CARD - ORDER.index(b_) * F_CARD_DT) / 0.3)
-            col = mix(ARROW, TEXT, self.glow(T, hop(CARDS[a_][3] + 0.6), hold=hop(0.6)))
-            self.arrow(canvas, pts, la, col, head=10)
-        self.faded(canvas, F["screen"], links_f,
-                   lambda img: self.screen(img, states, self.glow(T, hop(H_SCREEN[1]), hold=0.15)))
+        for j, (a_, pts) in enumerate(F["links"]):
+            la = ease((t - F_CARD - (j + 1) * F_CARD_DT) / 0.3)
+            col = mix(FLOW, TEXT, self.glow(T, hop(steps[a_][3] + 0.6), hold=hop(0.6)))
+            self.arrow(canvas, pts, la, col)
 
         # arrows in and out, and the data running along them
-        self.arrow(canvas, F["in"], links_f, mix(ARROW, TEXT, self.glow(T, 0.0, hold=STEP)))
-        self.arrow(canvas, F["to_desk"], links_f,
-                   mix(ARROW, ALERT, self.glow(T, hop(H_DESK[0]), hold=hop(H_DESK[1] - H_DESK[0]))))
-        self.arrow(canvas, F["to_screen"], links_f,
-                   mix(ARROW, TEXT, self.glow(T, hop(H_SCREEN[0]), hold=hop(H_SCREEN[1] - H_SCREEN[0]))))
-        for pts, (h0, h1), col, sc in ((F["in"], (0.0, 1.0), TEXT, 1.0),
-                                       (F["rail"], H_RAIL, TEXT, 0.8),
-                                       (F["to_desk"], H_DESK, ALERT, 1.0),
-                                       (F["to_screen"], H_SCREEN, TEXT, 1.0)):
-            f = self.runs(T, hop(h0), hop(h1))
+        for pts in F["stubs"]:
+            self.arrow(canvas, pts, links_f, FLOW, head=False)
+        self.arrow(canvas, F["in"], links_f, mix(FLOW, TEXT, self.glow(T, 0.0, hold=STEP)))
+        d0, d1 = hops["desk"]
+        self.arrow(canvas, F["to_desk"], links_f, mix(ALERT, TEXT, 0.5 * self.glow(T, hop(d0), hold=hop(d1 - d0))))
+        s0, s1 = hops["screen"]
+        self.arrow(canvas, F["to_screen"], links_f, mix(FLOW, TEXT, self.glow(T, hop(s0), hold=hop(s1 - s0))))
+        for pts, hh, sc in ((F["in"], (0.0, 1.0), 1.0), (F["rail"], hops["rail"], 0.8),
+                            (F["to_desk"], hops["desk"], 1.0), (F["to_screen"], hops["screen"], 1.0)):
+            if pts is None or hh is None:
+                continue
+            f = self.runs(T, hop(hh[0]), hop(hh[1]))
             if f is not None:
-                self.dot(canvas, pts, f, col, sc)
+                self.dot(canvas, pts, f, TEXT, sc)
 
-        # the six feeds fly into the cameras box (the outro dimmed them to 28 %)
+        # the six feeds fly into the cameras zone (the outro dimmed them to 28 %); a camera
+        # whose alert reached the desk is framed in red, one with the timer running in amber
+        fw = max(1, F["S"](F["spec"]["slot_frame"]))
         for i, tile in enumerate(self.tiles):
             sx, sy, sw, sh = self.rects[i]
             dx, dy, dw, dh = F["slots"][i]
             x, y = lerp(sx, dx, e), lerp(sy, dy, e)
             w, h = lerp(sw, dw, e), lerp(sh, dh, e)
             img = self.fill(tile.crop_image(), w, h)
-            k = lerp(0.28, 0.92, e)
+            k = lerp(0.28, 1.0, e)
             img = cv2.addWeighted(img, k, np.full_like(img, bgr(BG)), 1 - k, 0)
             self.paste(canvas, img, x, y)
-            if e >= 1:                   # each feed in a hairline; the alerts show on the desk, not as tile frames
-                self.rect(canvas, dx, dy, dx + dw - 1, dy + dh - 1, mix(BG, LINE, nodes_a), 1)
+            if e >= 1:
+                st = states[i][0][0]
+                col = {"alert": ALERT, "unattended": WARN}.get(st)
+                if col:
+                    self.frame_in(canvas, (dx, dy, dx + dw, dy + dh), mix(BG, col, nodes_a), fw)
+                else:
+                    self.rect(canvas, dx, dy, dx + dw - 1, dy + dh - 1, mix(BG, LINE, nodes_a), 1)
 
         # alert cards on the desk, newest first. The corridor's big card shrinks onto the
         # first slot, keeping its shape, and gives way to the desk's card as it lands.
         landed = [d for d in reversed(self.desk) if d.get("crop") is not None][:3]
         slots = F["dcards"]
+        secs = lambda d: states[d["tile"]][0][1]                   # noqa: E731
         for k, d in enumerate(landed[1:], 1):
             ca = ease((t - 0.55 - 0.1 * k) / 0.4)
-            self.faded(canvas, slots[k], ca, lambda img, k=k, d=d: self.mini_card(img, slots[k], d))
+            self.faded(canvas, slots[k], ca, lambda img, k=k, d=d: self.desk_card(img, slots[k], d, secs(d)))
         if not landed:
             return
         d = landed[0]
         if e >= 1 or d.get("hires") is None:
-            self.mini_card(canvas, slots[0], d, desk_glow)
+            self.desk_card(canvas, slots[0], d, secs(d), desk_glow)
             return
         xf = ease((e - 0.5) / 0.5)
-        self.faded(canvas, slots[0], xf, lambda img: self.mini_card(img, slots[0], d))
+        self.faded(canvas, slots[0], xf, lambda img: self.desk_card(img, slots[0], d, secs(d)))
         hx, hy, hw, hh = self.hero_rect()
         x1, y1, x2, y2 = slots[0]
         w = int(round(lerp(hw, x2 - x1, e)))
         h = int(round(lerp(hh, (x2 - x1) * hh / hw, e)))
         x = int(round(lerp(hx + hw / 2, (x1 + x2) / 2, e) - w / 2))
         y = int(round(lerp(hy + hh / 2, (y1 + y2) / 2, e) - h / 2))
-        card = cv2.resize(self.hero_card(d, states[d["tile"]][0][1]), (w, h), interpolation=cv2.INTER_AREA)
+        card = cv2.resize(self.hero_card(d, secs(d)), (w, h), interpolation=cv2.INTER_AREA)
         roi = canvas[y:y + h, x:x + w]
         canvas[y:y + h, x:x + w] = cv2.addWeighted(card[:roi.shape[0], :roi.shape[1]], 1 - xf, roi, xf, 0)
+
 
 
 def main():

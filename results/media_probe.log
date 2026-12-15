@@ -1,18 +1,19 @@
 # 2026-12-15, on the Mac, from the repository root: the launch videos in media/ (not in git), measured with
 # /opt/homebrew/bin/ffprobe -v error -show_entries format=duration,size:stream=width,height -of compact <file>; sizes in MB are bytes / 1e6, rounded to 0.1
-# Re-measured after the brand v4 re-render, and again after the hero kept its red desk cards and tile frames (2026-12-15).
+# Re-measured after the brand v4 re-render, after the hero kept its red desk cards and tile frames, and again after its
+# finale became the round 5 diagram (2026-12-15).
 media/unattended-luggage-56s.mp4
 stream|width=1440|height=1080
 stream
-format|duration=56.000000|size=12967744
-size 13.0 MB
+format|duration=56.000000|size=13060391
+size 13.1 MB
 media/unattended-luggage-56s-4x5.mp4
 stream|width=1080|height=1350
 stream
-format|duration=56.000000|size=12440460
-size 12.4 MB
+format|duration=56.000000|size=12086573
+size 12.1 MB
 media/unattended-luggage-short.mp4
 stream|width=1080|height=1920
 stream
-format|duration=56.000000|size=10719795
-size 10.7 MB
+format|duration=56.000000|size=10507809
+size 10.5 MB
