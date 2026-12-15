@@ -1,0 +1,88 @@
+7
+# results/bench/top_six_1080p.txt: host top snapshots on the IQ-9075 while scripts/six_streams.sh ran six 1080p streams (video.mp4) in the qimsdk21 container, 2026-12-15T05:32:48+00:00
+$ top -b -n 1 | head -25   (snapshot 1, 7 app processes running)
+top - 05:32:48 up 18 min,  2 users,  load average: 1.36, 0.34, 0.16
+Tasks: 465 total,   1 running, 464 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 30.0 us, 12.2 sy,  0.0 ni, 55.6 id,  0.0 wa,  0.0 hi,  0.0 si,  2.2 st 
+MiB Mem :  35197.7 total,  28181.5 free,   4858.8 used,   2909.5 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.  30338.9 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   5067 root      20   0 3938464 497808 320760 S  54.5   1.4   0:11.27 python3
+   5069 root      20   0 3950108 501468 321768 S  54.5   1.4   0:11.26 python3
+   5070 root      20   0 3953124 499320 321824 S  54.5   1.4   0:11.37 python3
+   5071 root      20   0 3940932 502124 322724 S  54.5   1.4   0:11.31 python3
+   5068 root      20   0 3934420 500636 321616 S  45.5   1.4   0:11.32 python3
+   5072 root      20   0 3948572 498964 322120 S  45.5   1.4   0:11.28 python3
+   1128 root     -51   0       0      0      0 S   9.1   0.0   0:01.14 irq/354+
+   1933 root      rt   0       0      0      0 S   9.1   0.0   0:01.28 sugov:0
+   1939 root      rt   0       0      0      0 S   9.1   0.0   0:01.20 sugov:4
+   4804 root      20   0       0      0      0 I   9.1   0.0   0:00.29 kworker+
+   5448 ubuntu    20   0    9200   5028   2936 R   9.1   0.0   0:00.02 top
+      1 root      20   0   25464  16008   9024 S   0.0   0.0   0:09.47 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.02 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_wo+
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+$ top -b -n 1 | head -25   (snapshot 2, 7 app processes running)
+top - 05:33:04 up 19 min,  2 users,  load average: 1.95, 0.52, 0.22
+Tasks: 465 total,   1 running, 464 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 33.7 us,  9.8 sy,  0.0 ni, 54.3 id,  0.0 wa,  0.0 hi,  0.0 si,  2.2 st 
+MiB Mem :  35197.7 total,  28158.5 free,   4820.4 used,   2971.7 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.  30377.3 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   5067 root      20   0 3938464 498072 320760 S  58.3   1.4   0:19.82 python3
+   5071 root      20   0 3940932 502276 322724 S  58.3   1.4   0:19.88 python3
+   5068 root      20   0 3934420 500876 321616 S  50.0   1.4   0:19.90 python3
+   5069 root      20   0 3950092 501700 321768 S  50.0   1.4   0:19.83 python3
+   5070 root      20   0 3953124 499520 321824 S  50.0   1.4   0:19.87 python3
+   5072 root      20   0 3948588 499208 322120 S  50.0   1.4   0:19.73 python3
+   5452 ubuntu    20   0    9200   5008   2928 R  16.7   0.0   0:00.03 top
+   1128 root     -51   0       0      0      0 S   8.3   0.0   0:02.13 irq/354+
+      1 root      20   0   25464  16008   9024 S   0.0   0.0   0:09.47 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.02 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_wo+
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      9 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+     12 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tas+
+$ top -b -n 1 | head -25   (snapshot 3, 7 app processes running)
+top - 05:33:19 up 19 min,  2 users,  load average: 2.46, 0.73, 0.30
+Tasks: 467 total,   2 running, 465 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 33.3 us, 11.8 sy,  0.0 ni, 51.6 id,  1.1 wa,  0.0 hi,  0.0 si,  2.2 st 
+MiB Mem :  35197.7 total,  28100.8 free,   4823.0 used,   3027.6 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.  30374.7 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   5069 root      20   0 3950092 501788 321768 S  72.7   1.4   0:28.19 python3
+   5067 root      20   0 3938464 498180 320760 S  63.6   1.4   0:28.25 python3
+   5068 root      20   0 3934436 500968 321616 S  63.6   1.4   0:28.26 python3
+   5070 root      20   0 3953124 499624 321824 S  63.6   1.4   0:28.29 python3
+   5071 root      20   0 3940948 502364 322724 S  54.5   1.4   0:28.24 python3
+   5072 root      20   0 3948572 499312 322120 S  54.5   1.4   0:28.05 python3
+   1933 root      rt   0       0      0      0 S   9.1   0.0   0:02.94 sugov:0
+   1939 root      rt   0       0      0      0 S   9.1   0.0   0:02.80 sugov:4
+   4804 root      20   0       0      0      0 I   9.1   0.0   0:00.74 kworker+
+   5495 ubuntu    20   0    9200   5008   2928 R   9.1   0.0   0:00.02 top
+      1 root      20   0   25464  16008   9024 S   0.0   0.0   0:09.48 systemd
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.02 kthreadd
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_wo+
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+      9 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker+
+$ six_streams.sh summary (same run)
+stream 1: frames=3056 wall=83.2s end-to-end=36.7 FPS overlay=4.9 ms/frame
+stream 2: frames=3056 wall=83.2s end-to-end=36.7 FPS overlay=4.9 ms/frame
+stream 3: frames=3056 wall=83.3s end-to-end=36.7 FPS overlay=4.9 ms/frame
+stream 4: frames=3056 wall=83.3s end-to-end=36.7 FPS overlay=4.9 ms/frame
+stream 5: frames=3056 wall=83.3s end-to-end=36.7 FPS overlay=4.9 ms/frame
+stream 6: frames=3056 wall=83.3s end-to-end=36.7 FPS overlay=4.9 ms/frame
+all six done in 85.8 s

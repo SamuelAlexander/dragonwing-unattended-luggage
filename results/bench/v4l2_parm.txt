@@ -1,0 +1,29 @@
+# results/bench/v4l2_parm.txt: Logitech MX Brio (/dev/video0) on the IQ-9075, 2026-12-15T05:30:36+00:00
+$ v4l2-ctl -d /dev/video0 --set-fmt-video=width=1920,height=1080,pixelformat=MJPG
+$ v4l2-ctl -d /dev/video0 --set-parm=30
+Frame rate set to 30.000 fps
+$ v4l2-ctl -d /dev/video0 --get-fmt-video --get-parm
+Format Video Capture:
+	Width/Height      : 1920/1080
+	Pixel Format      : 'MJPG' (Motion-JPEG)
+	Field             : None
+	Bytes per Line    : 0
+	Size Image        : 3276800
+	Colorspace        : sRGB
+	Transfer Function : Rec. 709
+	YCbCr/HSV Encoding: ITU-R 601
+	Quantization      : Default (maps to Full Range)
+	Flags             : 
+Streaming Parameters Video Capture:
+	Capabilities     : timeperframe
+	Frames per second: 30.000 (30/1)
+	Read buffers     : 0
+$ v4l2-ctl -d /dev/video0 --list-formats-ext (MJPG 1920x1080 only)
+		Size: Discrete 1920x1080
+			Interval: Discrete 0.017s (60.000 fps)
+			Interval: Discrete 0.033s (30.000 fps)
+			Interval: Discrete 0.042s (24.000 fps)
+$ v4l2-ctl -d /dev/video0 --stream-mmap --stream-count=300   (measured capture rate, 300 frames)
+ 30.00 fps
+ 30.00 fps
+ 30.00 fps

@@ -1,10 +1,9 @@
 id	claim	kind	source	match	how
 # Every number in README.md and the launch kit (media/launch*), traced to its source. Check: check-claims
-# NOT RE-CHECKABLE: the board session's raw output for this row was not saved, only the figure in results/bench/README.md. Next time the board is on, save each command's output under results/bench/ (disk.log: docker image ls, du -sh ~/Downloads/qimsdk_samples test-data/aboda; top_six_1080p.txt: top -b -n 1 during six_streams.sh; v4l2_parm.txt: v4l2-ctl --get-parm) and point the row at it.
-dl_image	4 GB	measured	results/bench/README.md	3.99 GB	NOT RE-CHECKABLE until results/bench/disk.log exists: docker image ls on the board, 2026-12-09
-dl_samples	0.7 GB	measured	results/bench/README.md	691 MB	NOT RE-CHECKABLE until results/bench/disk.log exists: du -sh ~/Downloads/qimsdk_samples
+dl_image	4 GB	measured	results/bench/disk.log	3.99GB	docker image ls on the board (2026-12-09, re-run 2026-12-15)
+dl_samples	0.7 GB	measured	results/bench/disk.log	724MB	du -s --block-size=MB ~/Downloads/qimsdk_samples on the board, 2026-12-15 (du -sh: 691M)
 dl_aboda	0.3 GB	measured	results/bench/README.md	270 MB (270,330,488 bytes)	GitHub API sizes of ABODA's AVI files
-dl_aboda264	0.2 GB	measured	results/bench/README.md	172 MB	NOT RE-CHECKABLE until results/bench/disk.log exists: du -sh test-data/aboda
+dl_aboda264	0.2 GB	measured	results/bench/disk.log	181MB	du -s --block-size=MB test-data/aboda on the board, 2026-12-15 (du -sh: 172M)
 downloads	5.2 GB	derived	-	-	dl_image + dl_samples + dl_aboda + dl_aboda264 = 4.0 + 0.7 + 0.3 + 0.2
 disk	6 GB	estimate	-	-	the 5.2 GB of downloads plus room for the app's recordings and snapshots
 time	2 hours	estimate	-	-	Sam's walk-through of the guide, mostly the container download
@@ -22,11 +21,12 @@ cpu1	215.8 ms	measured	results/bench/cpu_xnnpack.jsonl	"mean_ms": 215.8	bench_cp
 e2e	172 FPS	measured	results/bench/six_streams/one_1080p/run_1.log	end-to-end=172.0 FPS	scripts/six_streams.sh, one stream alone
 six	36.8 FPS	measured	results/bench/six_streams/six_1080p/run_3.log	end-to-end=36.8 FPS	scripts/six_streams.sh, six 1080p streams at once
 six_total	220 frames	measured	results/bench/README.md	about 220 frames a second	sum of the six streams
-cpu_idle	60%	measured	results/bench/README.md	about 60% idle	NOT RE-CHECKABLE until results/bench/top_six_1080p.txt exists: top snapshot during the six-stream run
+cpu_idle_lo	52%	measured	results/bench/top_six_1080p.txt	51.6 id	lowest idle of three top snapshots during scripts/six_streams.sh, 2026-12-15
+cpu_idle_hi	56%	measured	results/bench/top_six_1080p.txt	55.6 id	highest idle of the same three snapshots
 overlay	4 ms	measured	results/bench/six_streams/one_1080p/run_1.log	overlay=3.7 ms	overlay per 1080p frame, one stream
 live	29 FPS	measured	results/bench/live/mxbrio_1080p.log	end-to-end=29.0 FPS	MX Brio live view, 75 s run
 live_icon	30 FPS	measured	results/bench/live/icon_session_2026-12-07.log	end-to-end=29.9 FPS	MX Brio from the desktop icon, 1,322.6 s session
-cam_rate	30 FPS	measured	results/bench/README.md	delivers 30 FPS	NOT RE-CHECKABLE until results/bench/v4l2_parm.txt exists: v4l2-ctl --get-parm on the MX Brio
+cam_rate	30 FPS	measured	results/bench/v4l2_parm.txt	30.00 fps	v4l2-ctl --get-parm and a 300-frame --stream-mmap capture on the MX Brio at 1920x1080 MJPEG, 2026-12-15
 sample_fast	18 s	measured	results/bench/sample_app/times.txt	wall=18.086744582 s	gst-ai-object-detection, fastest of 3 runs
 sample_slow	20 s	measured	results/bench/sample_app/times.txt	wall=20.087332844 s	gst-ai-object-detection, slowest of 3 runs
 sample_len	102 s	derived	-	-	video.mp4's 3,056 frames (results/bench/README.md) / 30 FPS = 101.9 s

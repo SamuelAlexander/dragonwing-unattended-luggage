@@ -28,7 +28,8 @@ stays above 30 FPS while all six run could have been a live 30 FPS camera.
 All six reach the same total, about 220 frames a second, at 1080p and at 480p, so video
 size is not the limit. That points at the detector, the one stage whose work does not
 shrink with the video: every frame becomes one 640x640 YOLOX run on the NPU, whatever the
-camera resolution. The CPUs were about 60% idle in a `top` snapshot during the 1080p run.
+camera resolution. The CPUs were 52 to 56% idle in three `top` snapshots during a 1080p re-run
+on 2026-12-15, which made 36.7 FPS per stream (`top_six_1080p.txt`).
 The app leaves the choice of NPU core to the QNN delegate (`backend_type=htp`, no device
 set); the chip has two.
 
@@ -44,7 +45,8 @@ Logs: `six_streams/`.
 | The same, from the desktop icon (`device/launch.sh`), 2026-12-07 | 39,605 frames in 1,322.6 s: 29.9 FPS; overlay 6.1 ms per frame | the icon's own command (`device/launch.sh`); its log is `live/icon_session_2026-12-07.log` |
 | Qualcomm's `gst-ai-object-detection` on `video.mp4` (1920x1080, 3,056 frames), YOLOX on the NPU, annotated MP4 out | 20.1, 18.3 and 18.1 s wall clock over three runs, `docker exec` and startup included | `docker exec qimsdk21 gst-ai-object-detection --config-file=/home/qimsdk/luggage/configs/gst-ai-object-detection.json`, timed as in `sample_app/times.txt` |
 
-The camera delivers 30 FPS at 1080p (`v4l2-ctl --get-parm`), so the live view runs at the
+The camera delivers 30 FPS at 1080p (`v4l2-ctl --get-parm`, and 30.00 FPS over a 300-frame
+capture; `v4l2_parm.txt`, 2026-12-15), so the live view runs at the
 camera's full rate. Logs: `live/mxbrio_1080p.log`, `live/icon_session_2026-12-07.log`, `sample_app/run_*.log`, `sample_app/times.txt`.
 
 ## Disk and image, 2026-12-09
@@ -56,6 +58,8 @@ camera's full rate. Logs: `live/mxbrio_1080p.log`, `live/icon_session_2026-12-07
 | ABODA's 11 AVI videos as downloaded (GitHub's tarball unpacks them to `~/ABODA-master`) | 270 MB (270,330,488 bytes) | `gh api repos/kevinlin311tw/ABODA/contents --jq '[.[] \| select(.name\|endswith(".avi")) \| .size] \| add'` |
 | ABODA's 11 videos converted to H.264 (`test-data/aboda`) | 172 MB | `du -sh` |
 | IMSDK elements in the image | 43 | `gst-inspect-1.0 \| grep -c qti` in the container, 2026-12-09 |
+
+The image and both `du -sh` sizes were re-run on 2026-12-15 with the same results: `disk.log`.
 
 The image on the board on 2026-12-09, by digest:
 `artifacts.codelinaro.org/iot-solutions-microservices/qimsdk-python@sha256:92fe270aeda45040d20d500a299d0b24114beadd824bd4873cd7bb724a799f4e`.

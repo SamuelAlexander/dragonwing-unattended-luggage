@@ -1,0 +1,15 @@
+# results/bench/disk.log: download sizes on the IQ-9075, 2026-12-15T05:30:30+00:00
+$ docker image ls
+IMAGE                                                                       ID             DISK USAGE   CONTENT SIZE   EXTRA
+artifacts.codelinaro.org/iot-solutions-microservices/qimsdk-python:latest   92fe270aeda4       3.99GB         1.03GB   U    
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+$ du -sh /home/ubuntu/Downloads/qimsdk_samples
+691M	/home/ubuntu/Downloads/qimsdk_samples
+$ du -sh /home/ubuntu/luggage/test-data/aboda
+172M	/home/ubuntu/luggage/test-data/aboda
+$ du -sb /home/ubuntu/luggage/test-data/aboda
+180294096	/home/ubuntu/luggage/test-data/aboda
+$ du -s --block-size=MB /home/ubuntu/Downloads/qimsdk_samples   (SI megabytes)
+724MB	/home/ubuntu/Downloads/qimsdk_samples
+$ du -s --block-size=MB /home/ubuntu/luggage/test-data/aboda   (SI megabytes)
+181MB	/home/ubuntu/luggage/test-data/aboda
