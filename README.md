@@ -57,7 +57,7 @@ If the NPU, the QNN delegate or w8a8 are new to you, [the first guide of this se
 
 On a phone: [the same diagram for a narrow screen](images/how-it-works-phone.png).
 
-Each camera's video goes through one IMSDK pipeline, and every frame takes two paths through it. The full frame goes straight from the decoder to the composer and on to the encoder, without leaving hardware memory. A copy goes down the ML path: the GPU shrinks it to the model's input, YOLOX finds people and bags on the NPU, and the CPU turns the model's output into boxes and gives each box a track ID. Python reads those tracked boxes, a few hundred bytes a frame, and not the pixels, apart from one frame per alert for its snapshot. It decides who owns which bag and how long they have been apart, draws a transparent overlay layer that the composer blends onto the video, and hands each alert to IMSDK's MQTT and Redis plugins for the security desk.
+Each camera's video goes through one IMSDK pipeline, and every frame takes two paths through it. The full frame goes straight from the decoder to the composer and on to the encoder, without leaving hardware memory. A copy goes down the ML path: the GPU shrinks it to the model's input, YOLOX finds people and bags on the NPU, and the CPU turns the model's output into boxes and gives each box a track ID. Python reads those tracked boxes, from a few hundred bytes to a few kilobytes a frame, and not the pixels, apart from one frame per alert for its snapshot. It decides who owns which bag and how long they have been apart, draws a transparent overlay layer that the composer blends onto the video, and hands each alert to IMSDK's MQTT and Redis plugins for the security desk.
 
 ### The pipeline, element by element
 
