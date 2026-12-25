@@ -148,7 +148,7 @@ def cases():
                 alerts[m.group(1)] = float(m.group(2))
     rows = list(csv.DictReader(open(os.path.join(ROOT, "test-data", "aboda", "labels.csv"))))
     im, d, top = canvas(f"{len(rows)} bags left behind, {len(alerts)} alerts",
-                        "ABODA, one frame per clip. Most misses are bags the detector rarely or never saw. "
+                        "ABODA, a frame from each clip. Most misses are bags the detector rarely or never saw. "
                         "Blue: bags YOLOX found on the board. White corners: people.", h=1460)
     tw, gx = 470, 50
     for i, r in enumerate(rows):
@@ -234,7 +234,7 @@ def id_swap(tid=2):
         d.text((x, top + 496), f"ID {tid} at {t:.1f} s: {b[1]}, {b[2]:.0f}%", font=font("Bold", 26), fill=TEXT)
         print(f"id_swap: ID {tid} at {t:.2f} s as {b[1]} {b[2]}%")
     swaps, ids = re.search(r"^video 11: (\d+) of (\d+) track IDs", open(os.path.join(ROOT, "results", "aboda", "track_stats.md")).read(), re.M).groups()
-    d.text((60, top + 560), f"In this clip, {swaps} of the tracker's {ids} IDs were a person at one moment and a bag at another.",
+    d.text((60, top + 560), f"In this clip, {swaps} of the tracker's {ids} IDs were sometimes a person and sometimes a bag.",
            font=font("SemiBold", 20), fill=TEXT_2)
     save(im, "id_swap.png")
 

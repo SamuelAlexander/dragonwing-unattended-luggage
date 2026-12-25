@@ -126,7 +126,7 @@ class Scenes:
         a = ease((t - 0.4) / FADE)
         y = top
         self.rule(d, x1, y, x2, a)
-        self.text(d, (x1, y + self.px(66)), "YOLOX, one frame, inference only", "Bold", 34, TEXT, a)
+        self.text(d, (x1, y + self.px(66)), "YOLOX per frame, inference only", "Bold", 34, TEXT, a)
         grow = ease((t - 0.9) / 1.4)
         label_w = self.px(300) if not self.portrait else self.px(330)
         bx1, bx2 = x1 + label_w, x2 - self.px(220)
@@ -144,7 +144,7 @@ class Scenes:
                 self.text(d, (bx1 + w + self.px(20), cy), f"{ms:.1f} ms", "Bold", 36,
                           tcol, a * ease((grow - 0.05) / 0.3), anchor="lm")
         # 2. and 3. the pipeline: one stream, six streams
-        for k, (big, small, t0) in enumerate([(self.e2e, "One 1080p video, end to end, overlay included", 3.2),
+        for k, (big, small, t0) in enumerate([(self.e2e, "A 1080p video, end to end, overlay included", 3.2),
                                               (self.six, "Six 1080p videos at once, from files", 5.6)]):
             a = ease((t - t0) / FADE)
             yy = top + h1 + gap + k * (h2 + gap)
@@ -280,7 +280,7 @@ def vertical(frame, W, H, VW=1080, VH=1920):
     d = ImageDraw.Draw(img)
     TY.put(d, (cx, y1 + 66), "Unattended bag alerts", "ExtraBold", 56, fill=TEXT, anchor="ms", spans=TY.key_spans(
         "Unattended bag alerts", "alerts", COPPER))
-    TY.put(d, (cx, min(fy + fh + 52, y2 - 8)), "on one edge board", "SemiBold", 34, fill=TEXT_2, anchor="ms")
+    TY.put(d, (cx, min(fy + fh + 52, y2 - 8)), "on the Dragonwing IQ-9075", "SemiBold", 34, fill=TEXT_2, anchor="ms")
     TK.paste_mark(img, fx + fw, y2 - 8, "r")       # under the frame, inside the safe box, off the footage
     return np.asarray(img)
 

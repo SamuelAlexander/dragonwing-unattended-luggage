@@ -119,7 +119,7 @@ STEPS = {
         "resize": ("Resize", "qtimlvconverter, to the model's input", "GPU", 2),
         "detect": ("Detect", "qtimltflite, YOLOX finds people and bags", "NPU", 3),
         "parse": ("Parse", "qtimlpostprocess, its output to boxes", "CPU", 4),
-        "track": ("Track", "qtiobjtracker, an ID for each one", "CPU", 5),
+        "track": ("Track", "qtiobjtracker, an ID for each person and bag", "CPU", 5),
         "mine": ("luggage.py", "ties each bag to its owner and times the owner's absence", "CPU", 6),
         "publish": ("Publish", "qtimsgpub, qtiredissink, over MQTT and Redis", "CPU", 7),
         "overlay": ("Overlay", "qtivcomposer, blends the overlay onto the video", "GPU", 8),
@@ -128,7 +128,7 @@ STEPS = {
     "port": {                        # fewer, wider cards: Resize, Detect and Parse share "Detect"
         "decode": ("Decode", "H.264 to frames", "Codec", 1),
         "detect": ("Detect", "YOLOX: people, bags", "NPU", 2),
-        "track": ("Track", "an ID for each one", "CPU", 3),
+        "track": ("Track", "IDs for people and bags", "CPU", 3),
         "mine": ("luggage.py", "bag, owner, timer", "CPU", 4),
         "publish": ("Publish", "MQTT and Redis", "CPU", 5),
         "overlay": ("Overlay", "boxes on the video", "GPU", 6),
