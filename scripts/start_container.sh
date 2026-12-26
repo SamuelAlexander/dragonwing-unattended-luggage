@@ -15,7 +15,7 @@
 set -euo pipefail
 
 NAME=qimsdk21
-IMAGE=artifacts.codelinaro.org/iot-solutions-microservices/qimsdk-python:latest
+IMAGE=artifacts.codelinaro.org/iot-solutions-microservices/qimsdk-python:2.1.0
 PROJECT=${1:-$HOME/luggage}
 SAMPLES=$HOME/Downloads/qimsdk_samples
 

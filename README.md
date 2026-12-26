@@ -166,7 +166,7 @@ IMSDK comes for Ubuntu in two forms: plugins from Qualcomm's Ubuntu PPA, and the
 3. Pull the image, about 4 GB, and Qualcomm's sample models, labels and video, which land in `~/Downloads/qimsdk_samples`:
 
    ```bash
-   sudo docker pull artifacts.codelinaro.org/iot-solutions-microservices/qimsdk-python:latest
+   sudo docker pull artifacts.codelinaro.org/iot-solutions-microservices/qimsdk-python:2.1.0
    curl -L -O https://raw.githubusercontent.com/qualcomm/sample-apps-for-qualcomm-linux/refs/heads/main/qualcomm-linux/scripts/download_artifacts_2.x.sh
    chmod +x download_artifacts_2.x.sh && ./download_artifacts_2.x.sh
    mkdir -p ~/Downloads/qimsdk_samples/out    # Step 2's sample writes its video here
