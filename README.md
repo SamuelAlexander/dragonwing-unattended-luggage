@@ -140,13 +140,13 @@ Python draws boxes and labels onto a transparent layer the size of the video, an
 
 - A Dragonwing IQ-9075 EVK running Ubuntu 24.04, set up with [Qualcomm's guide](https://dragonwingdocs.qualcomm.com/Ubuntu/devices/iq9075-evk/set-up-the-device)
 - SSH access to the board
-- About 6 GB of free disk on the board, for 5.2 GB of files plus room to record: the container image takes 4.0 GB, Qualcomm's samples 0.7 GB, and ABODA 0.3 GB plus 0.2 GB once converted
+- About 6 GB of free disk on the board, for 5.3 GB of files plus room to record: the container image takes 4.0 GB, Qualcomm's samples 0.78 GB, and ABODA 0.3 GB plus 0.2 GB once converted
 - Test video: the [ABODA dataset](https://github.com/kevinlin311tw/ABODA), or your own H.264 footage
 - A USB webcam that gives 1920x1080 MJPEG at 30 FPS, and a monitor, for the live view in Step 5 (a 720p webcam works too, see Step 5)
 
 ## Step 1: run IMSDK on Ubuntu in Docker
 
-IMSDK comes for Ubuntu in two forms: plugins from Qualcomm's Ubuntu PPA, and the QIM SDK 2.1 container. This guide uses the container, which matches Qualcomm's current documentation and brings the Python App Builder. On the board:
+IMSDK comes for Ubuntu in two forms: plugins from Qualcomm's Ubuntu PPA, and the QIM SDK 2.1 container. This guide uses the container, which brings the Python App Builder. On the board:
 
 1. Install Docker, git and curl, and the MQTT broker and Redis server for Step 4. Install them now: the container picks up the MQTT library they bring when it starts.
 
@@ -155,7 +155,7 @@ IMSDK comes for Ubuntu in two forms: plugins from Qualcomm's Ubuntu PPA, and the
    sudo usermod -aG docker $USER    # lets the desktop icon in Step 5 run Docker; log in again to apply
    ```
 
-2. Add Qualcomm's device and environment files for the IQ-9075, which tell Docker what the container may use (NPU, GPU, video codec). They come from [Qualcomm's Docker page](https://imsdkdocs.qualcomm.com/advanced/docker). The server limits how fast you can download (HTTP 429): `--retry` keeps trying, and `-f` stops curl from saving the error page as the file. If curl still gives up with error 22, wait a few minutes and run it again.
+2. Add Qualcomm's device and environment files for the IQ-9075, which tell Docker what the container may use (NPU, GPU, video codec). They come from [Qualcomm's Docker page for image 2.1.0](https://imsdkdocs.qualcomm.com/archives/2.0.0/advanced/docker). The server limits how fast you can download (HTTP 429): `--retry` keeps trying, and `-f` stops curl from saving the error page as the file. If curl still gives up with error 22, wait a few minutes and run it again.
 
    ```bash
    sudo mkdir -p /etc/cdi /etc/docker/env
@@ -192,7 +192,7 @@ Check that the container sees IMSDK and the App Builder:
 sudo docker exec qimsdk21 bash -c "gst-inspect-1.0 | grep -c qti; python3 -c 'import qimsdk; print(qimsdk.__file__)'"
 ```
 
-You should see the number of IMSDK elements (43 on the image I tested) and the path of the `qimsdk` package.
+You should see the number of IMSDK elements (43 on the image I tested) and the path of the `qimsdk` package. Ignore the warnings printed first, and the error `QMMF Recorder Connect failed!`: it comes from the plugin for cameras on the board's own camera connectors, which this guide doesn't use.
 
 ## Step 2: check the NPU with Qualcomm's sample
 
@@ -292,6 +292,8 @@ sudo docker exec qimsdk21 python3 /home/qimsdk/luggage/scripts/luggage_app.py --
 Add `--log /home/qimsdk/luggage/results/my_tracks.jsonl` to the command from Step 3 and the app records the tracker's raw output there. `scripts/replay.py` runs the logic over that file on any computer with Python 3, in about a second, and `scripts/evaluate.py` scores the result against hand-labelled event times. The logs from my board runs are in `results/`, so both work straight after cloning:
 
 ```bash
+git clone https://github.com/SamuelAlexander/dragonwing-unattended-luggage.git
+cd dragonwing-unattended-luggage
 python3 scripts/replay.py results/aboda/aboda_v1_tracks.jsonl --aspect 1.3333
 ```
 
