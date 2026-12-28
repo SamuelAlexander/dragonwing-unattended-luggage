@@ -151,7 +151,7 @@ IMSDK comes for Ubuntu in two forms: plugins from Qualcomm's Ubuntu PPA, and the
 1. Install Docker, git and curl, and the MQTT broker and Redis server for Step 4. Install them now: the container picks up the MQTT library they bring when it starts.
 
    ```bash
-   sudo apt install docker.io mosquitto mosquitto-clients redis-server git curl
+   sudo apt update && sudo apt install docker.io qcom-fastrpc1 mosquitto mosquitto-clients redis-server git curl
    sudo usermod -aG docker $USER    # lets the desktop icon in Step 5 run Docker; log in again to apply
    ```
 
