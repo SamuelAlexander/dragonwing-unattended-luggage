@@ -7,7 +7,7 @@ Pair every bag with its owner and raise an alert when the owner leaves it behind
 **Software:** Qualcomm IMSDK 2.1, the Docker image with its Python App Builder  
 **Model:** YOLOX w8a8 from Qualcomm's IMSDK samples, no training  
 **Difficulty:** Intermediate  
-**Time:** About 2 hours, most of it the 4 GB IMSDK container download  
+**Time:** About 2 hours, most of it downloads (1 GB for the IMSDK container)  
 **No board yet?** Step 6 replays my board runs on any computer with Python 3, in about a second  
 **Repository:** https://github.com/SamuelAlexander/dragonwing-unattended-luggage
 
@@ -140,7 +140,7 @@ Python draws boxes and labels onto a transparent layer the size of the video, an
 
 - A Dragonwing IQ-9075 EVK running Ubuntu 24.04, set up with [Qualcomm's guide](https://dragonwingdocs.qualcomm.com/Ubuntu/devices/iq9075-evk/set-up-the-device)
 - SSH access to the board
-- About 6 GB of free disk on the board, for 5.2 GB of downloads plus room to record: the container image takes 4.0 GB, Qualcomm's samples 0.7 GB, and ABODA 0.3 GB plus 0.2 GB once converted
+- About 6 GB of free disk on the board, for 5.2 GB of files plus room to record: the container image takes 4.0 GB, Qualcomm's samples 0.7 GB, and ABODA 0.3 GB plus 0.2 GB once converted
 - Test video: the [ABODA dataset](https://github.com/kevinlin311tw/ABODA), or your own H.264 footage
 - A USB webcam that gives 1920x1080 MJPEG at 30 FPS, and a monitor, for the live view in Step 5 (a 720p webcam works too, see Step 5)
 
@@ -163,7 +163,7 @@ IMSDK comes for Ubuntu in two forms: plugins from Qualcomm's Ubuntu PPA, and the
    sudo curl -fL --retry 5 --retry-delay 10 -o /etc/docker/env/qimsdk.env "https://git.codelinaro.org/clo/le/sdk-tools/-/raw/fcc71f5f12791f77d8174cb5772eab6c785578d7/qimsdk-debian/env/qcs9075_ubuntu_desktop_qimsdk.env?inline=false"
    ```
 
-3. Pull the image, about 4 GB, and Qualcomm's sample models, labels and video, which land in `~/Downloads/qimsdk_samples`:
+3. Pull the image, a 1 GB download that takes about 4 GB on disk, and Qualcomm's sample models, labels and video, which land in `~/Downloads/qimsdk_samples`:
 
    ```bash
    sudo docker pull artifacts.codelinaro.org/iot-solutions-microservices/qimsdk-python:2.1.0
